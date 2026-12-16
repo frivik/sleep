@@ -35,4 +35,6 @@ xcodebuild test -project Sovik.xcodeproj -scheme Sovik -destination 'platform=iO
 | `Sovik/Views` | SwiftUI screens |
 | `SovikTests` | Unit tests |
 
+The icon (a sleepy blob in a nightcap, Blovik's cousin) is drawn by `swift AppStore/Logo/make_icon.swift <output.png>`.
+
 The research behind the app is in `RESEARCH.md`, `APPLE_WATCH.md`, `ILLNESS.md` and `HEAT_COLD.md`.
