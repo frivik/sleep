@@ -1,0 +1,205 @@
+import SwiftUI
+import SwiftData
+
+struct TodayView: View {
+    @Environment(AppModel.self) private var model
+    @State private var scoreSheet: ScoreSheet?
+    @State private var showTags = false
+
+    enum ScoreSheet: String, Identifiable {
+        case sleep, health
+        var id: String { rawValue }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    content
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 24)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle("Sovik")
+            .refreshable { await model.load() }
+            .sheet(item: $scoreSheet) { kind in
+                if let report = model.current {
+                    ScoreDetailView(title: kind == .sleep ? "Sleep score" : "Health score",
+                                    score: kind == .sleep ? report.sleepScore : report.healthScore,
+                                    intro: kind == .sleep
+                                        ? "How well you slept, from the markers sleep research agrees on: duration, efficiency, staying asleep and regularity. Sleep stages count little because watches estimate them less accurately."
+                                        : "How recovered your body looks: last night's and this week's sleep plus heart rate, HRV, breathing rate and temperature compared with your own normal.")
+                }
+            }
+            .sheet(isPresented: $showTags) {
+                if let report = model.current { TagSheet(day: report.night.id) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if !model.hasSource {
+            WelcomeCard()
+        } else if model.state == .loading && model.reports.isEmpty {
+            ProgressView("Reading Apple Health…").frame(maxWidth: .infinity).padding(.top, 80)
+        } else if case .failed(let message) = model.state, model.reports.isEmpty {
+            EmptyCard(symbol: "exclamationmark.triangle", title: "Couldn't read Apple Health", text: message)
+        } else if let report = model.current {
+            NightSwitcher(report: report)
+            scores(report)
+            IllnessCard(report: report, showTags: { showTags = true })
+            summary(report)
+            HypnogramCard(night: report.night)
+            VitalsCard(report: report)
+            TagsCard(report: report, showTags: { showTags = true })
+        } else {
+            EmptyCard(symbol: "applewatch", title: "No nights yet",
+                      text: "Wear your Apple Watch to bed with Sleep tracking turned on. Your first night will appear here the next morning.")
+        }
+    }
+
+    private func scores(_ report: NightReport) -> some View {
+        HStack(spacing: 12) {
+            Button { scoreSheet = .sleep } label: {
+                VStack(spacing: 8) {
+                    ScoreRing(value: report.sleepScore.value, title: "Sleep")
+                    Text(report.sleepScore.label).font(.subheadline.weight(.medium))
+                }
+                .frame(maxWidth: .infinity)
+                .card()
+            }
+            Button { scoreSheet = .health } label: {
+                VStack(spacing: 8) {
+                    ScoreRing(value: report.healthScore.value, title: "Health")
+                    Text(report.healthScore.label).font(.subheadline.weight(.medium))
+                }
+                .frame(maxWidth: .infinity)
+                .card()
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func summary(_ report: NightReport) -> some View {
+        let n = report.night
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            StatTile(title: "Total sleep", value: Format.hoursMinutes(n.totalSleep), symbol: "bed.double.fill")
+            StatTile(title: "Efficiency", value: "\(Int((n.efficiency * 100).rounded())) %", symbol: "gauge.with.dots.needle.67percent")
+            StatTile(title: "Asleep – awake", value: "\(Format.time(n.sleepStart)) – \(Format.time(n.sleepEnd))", symbol: "clock.fill")
+            StatTile(title: "Regularity (SRI)", value: report.regularity.map { "\(Int($0.rounded()))" } ?? "–", symbol: "repeat")
+        }
+    }
+}
+
+private struct NightSwitcher: View {
+    @Environment(AppModel.self) private var model
+    let report: NightReport
+
+    var body: some View {
+        let index = model.reports.firstIndex { $0.id == report.id } ?? 0
+        HStack {
+            Button { select(index - 1) } label: { Image(systemName: "chevron.left") }
+                .disabled(index == 0)
+            Spacer()
+            VStack(spacing: 2) {
+                Text(Format.day(report.night.id)).font(.headline)
+                Text(report.night.id.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button { select(index + 1) } label: { Image(systemName: "chevron.right") }
+                .disabled(index >= model.reports.count - 1)
+        }
+        .font(.title3.weight(.semibold))
+        .padding(.vertical, 4)
+    }
+
+    private func select(_ i: Int) {
+        guard model.reports.indices.contains(i) else { return }
+        model.selectedNight = i == model.reports.count - 1 ? nil : model.reports[i].id
+    }
+}
+
+private struct WelcomeCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.modelContext) private var context
+    @State private var error: String?
+    @State private var busy = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: "moon.stars.fill").font(.system(size: 44)).foregroundStyle(Theme.gradient)
+            Text("Understand your sleep").font(.title2.weight(.bold))
+            Text("Sovik reads the sleep and vitals your Apple Watch records and scores them against current sleep research and your own normal. It also watches for early signs of illness and tracks your sauna and cold plunge sessions.")
+                .foregroundStyle(.secondary)
+            Label("Everything stays on your iPhone. No account, no ads.", systemImage: "lock.fill")
+                .font(.subheadline)
+            Button {
+                busy = true
+                Task {
+                    do { try await model.connectHealth() } catch { self.error = error.localizedDescription }
+                    busy = false
+                }
+            } label: {
+                Label("Connect Apple Health", systemImage: "heart.fill").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(busy)
+            #if DEBUG
+            Button {
+                Task { await model.setDemoMode(true, context: context) }
+            } label: {
+                Text("Try with demo data").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            #endif
+            if let error { Text(error).font(.footnote).foregroundStyle(Theme.bad) }
+        }
+        .card()
+        .padding(.top, 8)
+    }
+}
+
+struct ScoreDetailView: View {
+    let title: String
+    let score: Score
+    let intro: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack {
+                        ScoreRing(value: score.value, title: score.label, size: 110)
+                        Text(intro).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 6)
+                }
+                Section("What went into it") {
+                    ForEach(score.components) { part in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(part.title).font(.headline)
+                                Spacer()
+                                Text(part.weight > 0 ? "\(Int(part.score.rounded()))" : "bonus")
+                                    .font(.headline).monospacedDigit()
+                                    .foregroundStyle(Theme.scoreColor(part.score))
+                            }
+                            if part.weight > 0 { ScoreBar(value: part.score) }
+                            Text(part.detail).font(.subheadline).foregroundStyle(.secondary)
+                            if let study = part.study { StudyLink(study: study) }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+}

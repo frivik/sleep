@@ -1,0 +1,288 @@
+import SwiftUI
+import SwiftData
+import Charts
+
+struct HeatColdView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.modelContext) private var context
+    @Query(sort: \ThermalSession.start, order: .reverse) private var allSessions: [ThermalSession]
+    @AppStorage(SettingsKey.saunaTarget) private var saunaTarget = 2
+    @AppStorage(SettingsKey.coldTarget) private var coldTarget = 2
+    @State private var kind: ThermalKind = .sauna
+    @State private var editing: EditTarget?
+    @State private var showAll = false
+
+    struct EditTarget: Identifiable {
+        var session: ThermalSession?
+        var id: String { session.map { "\($0.persistentModelID)" } ?? "new" }
+    }
+
+    private var sessions: [ThermalSession] { allSessions.filter { $0.kind == kind } }
+    private var entries: [ThermalEntry] { allSessions.map(\.entry) }
+    private var target: Int { kind == .sauna ? saunaTarget : coldTarget }
+    private var color: Color { Theme.color(for: kind) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Picker("Kind", selection: $kind) {
+                        ForEach(ThermalKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+
+                    weekCard
+
+                    if sessions.isEmpty {
+                        EmptyCard(symbol: kind.symbol, title: "No \(kind == .sauna ? "sauna" : "cold plunge") sessions yet",
+                                  text: "Log temperature and the length of each round after a session. Sovik then shows your progress and how it affects your sleep.")
+                    } else {
+                        weeklyChart
+                        progressChart
+                        bestsCard
+                        NavigationLink { EffectsView(kind: kind) } label: { effectTeaser }
+                            .buttonStyle(.plain)
+                        if kind == .sauna {
+                            NavigationLink { LongTermView() } label: { longTermTeaser }
+                                .buttonStyle(.plain)
+                        }
+                        recentCard
+                    }
+                    researchCard
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 24)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle("Sauna & Cold")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { editing = EditTarget(session: nil) } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Log session")
+                }
+            }
+            .sheet(item: $editing) { target in
+                SessionEditor(kind: kind, existing: target.session, previous: target.session == nil ? sessions.first : nil)
+            }
+        }
+    }
+
+    // MARK: Cards
+
+    private var weekCard: some View {
+        let week = ThermalAnalytics.weeks(entries, kind: kind, count: 1).first!
+        let streak = ThermalAnalytics.streak(entries, kind: kind, target: target)
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("This week").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(week.sessions) of \(target) sessions").font(.title2.weight(.bold))
+                    Text("\(Format.roundLength(week.minutes, kind: kind))\(kind == .cold ? " min" : "") in total")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                VStack(spacing: 2) {
+                    Text("\(streak)").font(.title.weight(.bold)).foregroundStyle(color)
+                    Text(streak == 1 ? "week streak" : "weeks streak").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            ProgressView(value: min(1, Double(week.sessions) / Double(max(1, target)))).tint(color)
+            Button {
+                editing = EditTarget(session: nil)
+            } label: {
+                Label("Log \(kind == .sauna ? "sauna" : "cold plunge")", systemImage: kind.symbol).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(color)
+            .controlSize(.large)
+            if kind == .sauna {
+                Text("In a 20-year Finnish study, 2–3 sessions a week went with 24 % lower mortality and 4–7 with 40 % lower, compared with once a week.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("Even 30–90 seconds of cold a day went with 29 % fewer sick days in a trial of 3,000 people.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .card()
+    }
+
+    private var weeklyChart: some View {
+        let weeks = ThermalAnalytics.weeks(entries, kind: kind, count: 12)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Minutes per week").font(.headline)
+            Chart(weeks) { w in
+                BarMark(x: .value("Week", w.weekStart, unit: .weekOfYear), y: .value("Minutes", w.minutes))
+                    .foregroundStyle(color.gradient)
+                    .cornerRadius(3)
+                    .annotation(position: .top) {
+                        if w.sessions > 0 { Text("\(w.sessions)×").font(.caption2).foregroundStyle(.secondary) }
+                    }
+            }
+            .chartXAxis { AxisMarks(values: .stride(by: .month)) { AxisValueLabel(format: .dateTime.month(.abbreviated)) } }
+            .frame(height: 150)
+        }
+        .card()
+    }
+
+    private var progressChart: some View {
+        let points = ThermalAnalytics.progress(entries, kind: kind)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Longest round").font(.headline)
+            Text(kind == .sauna ? "How long you can stay in, by temperature." : "How long you stay in the cold, by water temperature.")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Chart(points) { p in
+                PointMark(x: .value("Date", p.date), y: .value("Minutes", p.longestRound))
+                    .foregroundStyle(by: .value("Temperature", kind.bands.first { $0.contains(p.temperature) }?.label ?? ""))
+                    .symbolSize(30)
+                if points.count >= 4 {
+                    LineMark(x: .value("Date", p.date), y: .value("Trend", p.longestRound))
+                        .interpolationMethod(.catmullRom)
+                        .foregroundStyle(color.opacity(0.3))
+                        .lineStyle(StrokeStyle(lineWidth: 2))
+                }
+            }
+            .chartForegroundStyleScale(domain: kind.bands.map(\.label), range: bandColors)
+            .chartYAxisLabel("min")
+            .frame(height: 180)
+            if kind == .sauna {
+                Text("Most heat adaptation happens in the first 3 weeks (9–12 sessions), then progress levels off.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("The gasp and fast breathing of cold shock fade after a few sessions and stay reduced for months.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .card()
+    }
+
+    private var bandColors: [Color] {
+        kind == .sauna
+            ? [Color.yellow, Color.orange, Theme.sauna, Color.red]
+            : [Color(red: 0.1, green: 0.3, blue: 0.9), Color.blue, Theme.cold, Color.teal]
+    }
+
+    private var bestsCard: some View {
+        let bests = ThermalAnalytics.bests(entries, kind: kind)
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Personal bests").font(.headline)
+            ForEach(bests) { b in
+                HStack {
+                    Text(b.band.label).font(.subheadline)
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("\(Format.roundLength(b.longestRound, kind: kind))\(kind == .cold ? " min" : "") round")
+                            .font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text("\(Format.roundLength(b.longestSession, kind: kind))\(kind == .cold ? " min" : "") session · \(b.sessions)×")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if kind == .sauna, (allSessions.filter { $0.kind == .sauna }.map(\.totalMinutes).max() ?? 0) > 19 {
+                Label("You've passed 19 minutes per session, the length linked to fewer sudden cardiac deaths.", systemImage: "checkmark.seal.fill")
+                    .font(.caption).foregroundStyle(Theme.good)
+            }
+        }
+        .card()
+    }
+
+    private var effectTeaser: some View {
+        let effects = ThermalAnalytics.effects(model.reports, kind: kind)
+        let ready = effects.contains { $0.difference != nil }
+        let n = effects.first?.withSession ?? 0
+        return HStack {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Effect on your sleep").font(.headline)
+                if ready, let score = effects.first(where: { $0.metric == .sleepScore })?.difference {
+                    let clear = effects.filter { $0.difference?.isClear == true }.map(\.metric.title)
+                    Text(clear.isEmpty
+                         ? "No clear difference yet (sleep score \(Format.signed(score.difference, digits: 1)))."
+                         : "Clear difference in: \(clear.joined(separator: ", ")).")
+                        .font(.subheadline)
+                } else {
+                    Text("\(n) of \(ThermalAnalytics.minimumNightsPerGroup) nights needed before comparing.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
+        .card()
+    }
+
+    private var longTermTeaser: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Long-term health").font(.headline)
+                Text("Resting heart rate, HRV, VO₂max and blood pressure next to your sauna minutes, month by month.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
+        .card()
+    }
+
+    private var recentCard: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Sessions").font(.headline).padding(.bottom, 6)
+            ForEach(showAll ? sessions : Array(sessions.prefix(8))) { s in
+                Button { editing = EditTarget(session: s) } label: { SessionRow(session: s) }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            context.delete(s)
+                            try? context.save()
+                        }
+                    }
+                Divider()
+            }
+            if sessions.count > 8 {
+                Button(showAll ? "Show fewer" : "Show all \(sessions.count)") { showAll.toggle() }
+                    .font(.subheadline).padding(.top, 6)
+            }
+        }
+        .card()
+    }
+
+    private var researchCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("The research").font(.headline)
+            ForEach(Study.allCases.filter { $0.topic == .heatCold && (kind == .sauna ? [.laukkanen2015, .haghayegh2019, .kirby2021, .sauna2022, .laukkanenDementia].contains($0) : [.cain2025, .buijze2016, .pinero2024].contains($0)) }) { study in
+                VStack(alignment: .leading, spacing: 2) {
+                    StudyLink(study: study)
+                    Text(study.finding).font(.caption).foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 2)
+            }
+        }
+        .card()
+    }
+}
+
+struct SessionRow: View {
+    let session: ThermalSession
+    var body: some View {
+        let kind = session.kind
+        HStack(spacing: 12) {
+            Image(systemName: kind.symbol)
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .background(Theme.color(for: kind).gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(session.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))
+                    .font(.subheadline.weight(.medium))
+                Text(session.rounds.map { Format.roundLength($0, kind: kind) }.joined(separator: " + ") + " · \(session.style.title)")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(Format.number(session.temperature)) °C").font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text("\(Format.roundLength(session.totalMinutes, kind: kind))\(kind == .cold ? " min" : "")").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
+    }
+}
