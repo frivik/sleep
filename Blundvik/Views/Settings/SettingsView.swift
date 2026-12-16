@@ -32,7 +32,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Data")
                 } footer: {
-                    Text("Sovik only reads from Apple Health. To change what it can read, open the Health app → your profile → Apps → Sovik.\(demoFooter)")
+                    Text("Blundvik only reads from Apple Health. To change what it can read, open the Health app → your profile → Apps → Blundvik.\(demoFooter)")
                 }
 
                 Section {
@@ -46,7 +46,7 @@ struct SettingsView: View {
                     Stepper("Cold plunge: \(coldTarget)× a week", value: $coldTarget, in: 1...7)
                 }
 
-                Section("How Sovik works") {
+                Section("How Blundvik works") {
                     NavigationLink("The science") { ScienceView() }
                     NavigationLink("About the scores") { AboutScoresView() }
                 }
@@ -55,7 +55,7 @@ struct SettingsView: View {
                     Label("No account, no ads, no analytics, no network. Everything stays on this iPhone.", systemImage: "lock.fill")
                         .font(.subheadline)
                 } footer: {
-                    Text("Sovik is not a medical device and doesn't diagnose anything. If something worries you, talk to a doctor.")
+                    Text("Blundvik is not a medical device and doesn't diagnose anything. If something worries you, talk to a doctor.")
                 }
             }
             .navigationTitle("Settings")

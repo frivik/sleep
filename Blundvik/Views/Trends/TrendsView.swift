@@ -24,7 +24,7 @@ struct TrendsView: View {
                     .pickerStyle(.segmented)
 
                     if reports.isEmpty {
-                        EmptyCard(symbol: "chart.xyaxis.line", title: "No data yet", text: "Trends appear once Sovik has a few nights of sleep.")
+                        EmptyCard(symbol: "chart.xyaxis.line", title: "No data yet", text: "Trends appear once Blundvik has a few nights of sleep.")
                     } else {
                         averages
                         TrendChart(title: "Sleep score", unit: "", points: reports.map { .init(date: $0.night.id, value: Double($0.sleepScore.value)) },

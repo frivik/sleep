@@ -5,7 +5,7 @@ protocol HealthSource {
     func load(days: Int) async throws -> HealthSnapshot
 }
 
-/// Reads what the Apple Watch wrote to Apple Health. Read-only: Sovik never writes to Health.
+/// Reads what the Apple Watch wrote to Apple Health. Read-only: Blundvik never writes to Health.
 final class HealthKitSource: HealthSource {
     static let shared = HealthKitSource()
     private let store = HKHealthStore()

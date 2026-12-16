@@ -1,7 +1,7 @@
 import XCTest
-@testable import Sovik
+@testable import Blundvik
 
-final class SovikTests: XCTestCase {
+final class BlundvikTests: XCTestCase {
     let cal: Calendar = {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = TimeZone(identifier: "Europe/Berlin")!

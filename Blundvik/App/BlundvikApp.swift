@@ -2,17 +2,17 @@ import SwiftUI
 import SwiftData
 
 @main
-struct SovikApp: App {
+struct BlundvikApp: App {
     private let container: ModelContainer
     @State private var model = AppModel()
 
     init() {
-        let schema = Schema(SovikSchema.models)
+        let schema = Schema(BlundvikSchema.models)
         let inMemory = ProcessInfo.processInfo.arguments.contains("-inMemory")
         do {
             container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)])
         } catch {
-            fatalError("Failed to open the Sovik database: \(error)")
+            fatalError("Failed to open the Blundvik database: \(error)")
         }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoData") {

@@ -21,7 +21,7 @@ struct TodayView: View {
                 .padding(.bottom, 24)
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Sovik")
+            .navigationTitle("Blundvik")
             .refreshable { await model.load() }
             .sheet(item: $scoreSheet) { kind in
                 if let report = model.current {
@@ -131,7 +131,7 @@ private struct WelcomeCard: View {
         VStack(alignment: .leading, spacing: 14) {
             Image(systemName: "moon.stars.fill").font(.system(size: 44)).foregroundStyle(Theme.gradient)
             Text("Understand your sleep").font(.title2.weight(.bold))
-            Text("Sovik reads the sleep and vitals your Apple Watch records and scores them against current sleep research and your own normal. It also watches for early signs of illness and tracks your sauna and cold plunge sessions.")
+            Text("Blundvik reads the sleep and vitals your Apple Watch records and scores them against current sleep research and your own normal. It also watches for early signs of illness and tracks your sauna and cold plunge sessions.")
                 .foregroundStyle(.secondary)
             Label("Everything stays on your iPhone. No account, no ads.", systemImage: "lock.fill")
                 .font(.subheadline)

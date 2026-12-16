@@ -1,4 +1,4 @@
-// Draws the app icon: Blovik's sleepy cousin, a one-eyed blob dozing in a nightcap under the moon.
+// Draws the Blundvik app icon: Blovik's one-eyed blob, asleep under a crescent moon.
 // Run: swift AppStore/Logo/make_icon.swift <output.png> [size]
 import CoreGraphics
 import Foundation
@@ -29,144 +29,59 @@ func radial(_ color: CGColor, _ clear: CGColor, at c: CGPoint, radius: CGFloat) 
     let g = CGGradient(colorsSpace: space, colors: [color, clear] as CFArray, locations: [0, 1])!
     ctx.drawRadialGradient(g, startCenter: c, startRadius: 0, endCenter: c, endRadius: radius, options: [])
 }
-func circle(_ c: CGPoint, _ r: CGFloat, _ color: CGColor) {
-    ctx.setFillColor(color); ctx.fillEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-}
-func star(_ c: CGPoint, _ r: CGFloat, _ color: CGColor) {
-    // Four-point sparkle.
-    let p = CGMutablePath()
-    p.move(to: CGPoint(x: c.x, y: c.y - r))
-    p.addQuadCurve(to: CGPoint(x: c.x + r, y: c.y), control: c)
-    p.addQuadCurve(to: CGPoint(x: c.x, y: c.y + r), control: c)
-    p.addQuadCurve(to: CGPoint(x: c.x - r, y: c.y), control: c)
-    p.addQuadCurve(to: CGPoint(x: c.x, y: c.y - r), control: c)
-    ctx.addPath(p); ctx.setFillColor(color); ctx.fillPath()
-}
 
-let ink = rgb(0x1E1A4A)
+let ink = rgb(0x15123A)
 
-// Background: night sky, indigo to deep navy.
-linear([rgb(0x4B3FA8), rgb(0x1B1645)], from: CGPoint(x: 512, y: 0), to: CGPoint(x: 512, y: 1024))
+// Background: deep night blue, like Blovik's plum.
+linear([rgb(0x2C2A6E), rgb(0x0F0E2A)], from: CGPoint(x: 0, y: 0), to: CGPoint(x: 1024, y: 1024))
+// Soft glow behind the creature.
+radial(rgb(0x8C7BFF, 0.30), rgb(0x8C7BFF, 0), at: CGPoint(x: 512, y: 620), radius: 440)
 
-// Moon glow and crescent, top right.
-let moon = CGPoint(x: 770, y: 250)
-radial(rgb(0xFFE9A8, 0.30), rgb(0xFFE9A8, 0), at: moon, radius: 230)
+// Crescent moon above, where Blovik has its barbell.
+let moon = CGPoint(x: 512, y: 250)
+radial(rgb(0xFFE3A3, 0.22), rgb(0xFFE3A3, 0), at: moon, radius: 200)
 ctx.saveGState()
-// Clip to everything except the bite, then fill the full moon: a crescent.
 let bite = CGMutablePath()
 bite.addRect(CGRect(x: 0, y: 0, width: 1024, height: 1024))
-bite.addEllipse(in: CGRect(x: moon.x - 95 + 70, y: moon.y - 95 - 50, width: 190, height: 190))
+bite.addEllipse(in: CGRect(x: moon.x - 100 + 58, y: moon.y - 100 - 40, width: 200, height: 200))
 ctx.addPath(bite); ctx.clip(using: .evenOdd)
-circle(moon, 105, rgb(0xFFE7A0))
+ctx.setFillColor(rgb(0xFFE3A3))
+ctx.fillEllipse(in: CGRect(x: moon.x - 110, y: moon.y - 110, width: 220, height: 220))
 ctx.restoreGState()
 
-// Stars.
-let starColor = rgb(0xFFF6D8)
-star(CGPoint(x: 210, y: 190), 30, starColor)
-star(CGPoint(x: 560, y: 130), 20, starColor)
-star(CGPoint(x: 900, y: 470), 22, starColor)
-star(CGPoint(x: 130, y: 470), 16, starColor)
-for (x, y, r) in [(330.0, 300.0, 6.0), (640.0, 330.0, 5.0), (900.0, 120.0, 6.0), (110.0, 330.0, 5.0), (470.0, 230.0, 4.0)] {
-    circle(CGPoint(x: x, y: y), r, rgb(0xFFF6D8, 0.8))
-}
+// Feet.
+ctx.setFillColor(rgb(0x6E5BD6))
+for x in [CGFloat(420), 604] { ctx.fillEllipse(in: CGRect(x: x - 62, y: 806, width: 124, height: 70)) }
 
-// A bank of puffy clouds along the bottom, which the blob sleeps on.
-ctx.saveGState()
-let cloud = CGMutablePath()
-for (x, y, r) in [(-20.0, 930.0, 130.0), (150.0, 880.0, 125.0), (330.0, 850.0, 135.0), (512.0, 840.0, 150.0),
-                  (694.0, 850.0, 135.0), (874.0, 880.0, 125.0), (1044.0, 930.0, 130.0)] {
-    cloud.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
-}
-cloud.addRect(CGRect(x: 0, y: 900, width: 1024, height: 124))
-ctx.addPath(cloud); ctx.clip()
-linear([rgb(0xF2EFFF), rgb(0xC9C2F7)], from: CGPoint(x: 512, y: 700), to: CGPoint(x: 512, y: 1024))
-ctx.restoreGState()
-
-// Body: a soft, squashed blob resting on the cloud.
-let center = CGPoint(x: 512, y: 655)
+// Body: the same wobbly blob as Blovik, in lavender.
+let center = CGPoint(x: 512, y: 640)
 let body = CGMutablePath()
 let steps = 240
 for i in 0...steps {
     let t = CGFloat(i) / CGFloat(steps) * 2 * .pi
-    let wobble = 1 + 0.03 * sin(3 * t + 0.4) + 0.015 * sin(5 * t)
-    let x = center.x + 250 * wobble * cos(t)
-    let y = center.y + 190 * wobble * sin(t) + (sin(t) > 0 ? 22 * sin(t) : 0) // flatter, heavier bottom
+    let wobble = 1 + 0.035 * sin(3 * t + 0.6) + 0.02 * sin(5 * t)
+    let x = center.x + 232 * wobble * cos(t)
+    let y = center.y + 205 * wobble * sin(t) + (sin(t) > 0 ? 18 * sin(t) : 0) // a heavier bottom
     if i == 0 { body.move(to: CGPoint(x: x, y: y)) } else { body.addLine(to: CGPoint(x: x, y: y)) }
 }
 body.closeSubpath()
-// Soft shadow on the cloud.
-ctx.setFillColor(rgb(0x8A80D8, 0.35))
-ctx.fillEllipse(in: CGRect(x: 512 - 240, y: 840, width: 480, height: 60))
 ctx.saveGState()
 ctx.addPath(body); ctx.clip()
-linear([rgb(0xC9B8FF), rgb(0x8E7BEF)], from: CGPoint(x: 512, y: 460), to: CGPoint(x: 512, y: 880))
-ctx.setFillColor(rgb(0xFFFFFF, 0.22))
-ctx.fillEllipse(in: CGRect(x: 340, y: 500, width: 170, height: 80))
+linear([rgb(0xB8A8FF), rgb(0x7A64E8)], from: CGPoint(x: 512, y: 420), to: CGPoint(x: 512, y: 880))
+// Shine.
+ctx.setFillColor(rgb(0xFFFFFF, 0.16))
+ctx.fillEllipse(in: CGRect(x: 360, y: 470, width: 170, height: 90))
 ctx.restoreGState()
 
-
-// Nightcap: a floppy cone flopping to the right, with stripes and a pompom.
-let cap = CGMutablePath()
-cap.move(to: CGPoint(x: 330, y: 520))
-cap.addCurve(to: CGPoint(x: 560, y: 300), control1: CGPoint(x: 360, y: 400), control2: CGPoint(x: 450, y: 310))
-cap.addCurve(to: CGPoint(x: 760, y: 420), control1: CGPoint(x: 660, y: 290), control2: CGPoint(x: 735, y: 340))
-cap.addCurve(to: CGPoint(x: 690, y: 525), control1: CGPoint(x: 700, y: 400), control2: CGPoint(x: 650, y: 430))
-cap.addCurve(to: CGPoint(x: 330, y: 520), control1: CGPoint(x: 580, y: 470), control2: CGPoint(x: 430, y: 470))
-cap.closeSubpath()
-ctx.saveGState()
-ctx.addPath(cap); ctx.clip()
-linear([rgb(0x6FD3FF), rgb(0x4AA6F0)], from: CGPoint(x: 400, y: 300), to: CGPoint(x: 700, y: 520))
-ctx.setStrokeColor(rgb(0xFFFFFF, 0.55)); ctx.setLineWidth(26)
-for k in 0..<4 {
-    let x0 = CGFloat(430 + k * 95)
-    ctx.move(to: CGPoint(x: x0, y: 280)); ctx.addLine(to: CGPoint(x: x0 - 90, y: 560))
-}
-ctx.strokePath()
-ctx.restoreGState()
-// Cap brim.
-let brim = CGMutablePath()
-brim.move(to: CGPoint(x: 310, y: 540))
-brim.addCurve(to: CGPoint(x: 714, y: 540), control1: CGPoint(x: 420, y: 460), control2: CGPoint(x: 600, y: 460))
-ctx.addPath(brim)
-ctx.setLineCap(.round); ctx.setLineWidth(56); ctx.setStrokeColor(rgb(0xF4F1FF)); ctx.strokePath()
-// Pompom.
-circle(CGPoint(x: 770, y: 440), 46, rgb(0xFFFFFF))
-
-// One big closed eye: a sleepy arc with lashes.
-ctx.setStrokeColor(ink); ctx.setLineWidth(18); ctx.setLineCap(.round)
-let eye = CGPoint(x: 512, y: 650)
-ctx.addArc(center: CGPoint(x: eye.x, y: eye.y - 30), radius: 78, startAngle: .pi * 0.18, endAngle: .pi * 0.82, clockwise: false)
-ctx.strokePath()
-ctx.setLineWidth(12)
-for a in [0.27, 0.73] {
-    let ang = CGFloat.pi * CGFloat(a)
-    let p0 = CGPoint(x: eye.x + 78 * cos(ang), y: eye.y - 30 + 78 * sin(ang))
-    let p1 = CGPoint(x: eye.x + 104 * cos(ang), y: eye.y - 30 + 104 * sin(ang))
-    ctx.move(to: p0); ctx.addLine(to: p1)
-}
+// One big eye, closed: a calm downward arc.
+ctx.setStrokeColor(ink); ctx.setLineCap(.round); ctx.setLineWidth(26)
+ctx.addArc(center: CGPoint(x: 512, y: 560), radius: 92, startAngle: .pi * 0.2, endAngle: .pi * 0.8, clockwise: false)
 ctx.strokePath()
 
-// Rosy cheeks.
-circle(CGPoint(x: 380, y: 700), 34, rgb(0xFF8FB8, 0.55))
-circle(CGPoint(x: 644, y: 700), 34, rgb(0xFF8FB8, 0.55))
-
-// Tiny content smile.
-ctx.setLineWidth(12)
-ctx.addArc(center: CGPoint(x: 512, y: 730), radius: 22, startAngle: .pi * 0.15, endAngle: .pi * 0.85, clockwise: false)
+// Small relaxed mouth.
+ctx.setLineWidth(16)
+ctx.addArc(center: CGPoint(x: 512, y: 722), radius: 24, startAngle: .pi * 0.2, endAngle: .pi * 0.8, clockwise: false)
 ctx.strokePath()
-
-// Zz floating up-left.
-func zee(_ origin: CGPoint, _ w: CGFloat, _ lw: CGFloat) {
-    ctx.setLineWidth(lw); ctx.setLineJoin(.round); ctx.setLineCap(.round)
-    ctx.setStrokeColor(rgb(0xFFFFFF, 0.92))
-    ctx.move(to: origin)
-    ctx.addLine(to: CGPoint(x: origin.x + w, y: origin.y))
-    ctx.addLine(to: CGPoint(x: origin.x, y: origin.y + w))
-    ctx.addLine(to: CGPoint(x: origin.x + w, y: origin.y + w))
-    ctx.strokePath()
-}
-zee(CGPoint(x: 205, y: 545), 62, 18)
-zee(CGPoint(x: 150, y: 420), 42, 14)
 
 let image = ctx.makeImage()!
 let dest = CGImageDestinationCreateWithURL(URL(fileURLWithPath: output) as CFURL, UTType.png.identifier as CFString, 1, nil)!

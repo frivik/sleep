@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8B2000000000000000000006"
-               BuildableName = "Sovik.app"
-               BlueprintName = "Sovik"
-               ReferencedContainer = "container:Sovik.xcodeproj">
+               BuildableName = "Blundvik.app"
+               BlueprintName = "Blundvik"
+               ReferencedContainer = "container:Blundvik.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8B200000000000000000001C"
-               BuildableName = "SovikTests.xctest"
-               BlueprintName = "SovikTests"
-               ReferencedContainer = "container:Sovik.xcodeproj">
+               BuildableName = "BlundvikTests.xctest"
+               BlueprintName = "BlundvikTests"
+               ReferencedContainer = "container:Blundvik.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -56,9 +56,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B2000000000000000000006"
-            BuildableName = "Sovik.app"
-            BlueprintName = "Sovik"
-            ReferencedContainer = "container:Sovik.xcodeproj">
+            BuildableName = "Blundvik.app"
+            BlueprintName = "Blundvik"
+            ReferencedContainer = "container:Blundvik.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -73,9 +73,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B2000000000000000000006"
-            BuildableName = "Sovik.app"
-            BlueprintName = "Sovik"
-            ReferencedContainer = "container:Sovik.xcodeproj">
+            BuildableName = "Blundvik.app"
+            BlueprintName = "Blundvik"
+            ReferencedContainer = "container:Blundvik.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

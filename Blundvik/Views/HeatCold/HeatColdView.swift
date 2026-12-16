@@ -35,7 +35,7 @@ struct HeatColdView: View {
 
                     if sessions.isEmpty {
                         EmptyCard(symbol: kind.symbol, title: "No \(kind == .sauna ? "sauna" : "cold plunge") sessions yet",
-                                  text: "Log temperature and the length of each round after a session. Sovik then shows your progress and how it affects your sleep.")
+                                  text: "Log temperature and the length of each round after a session. Blundvik then shows your progress and how it affects your sleep.")
                     } else {
                         weeklyChart
                         progressChart

@@ -1,4 +1,4 @@
-# Sovik
+# Blundvik
 
 A free sleep and recovery app for iPhone. It reads what your Apple Watch records in Apple Health and scores it against sleep research and your own normal. No watch app needed.
 
@@ -13,28 +13,28 @@ A free sleep and recovery app for iPhone. It reads what your Apple Watch records
 
 ## Privacy
 
-No account, no ads, no analytics, no networking code. Sovik only reads from Apple Health; everything stays on the iPhone.
+No account, no ads, no analytics, no networking code. Blundvik only reads from Apple Health; everything stays on the iPhone.
 
 ## Building
 
 Requirements: Xcode 26 or later, iOS 17+.
 
-1. Open `Sovik.xcodeproj`.
-2. Set your own team under **Signing & Capabilities** (HealthKit needs a paid developer account on a real device). Change the bundle ID `app.sovik.Sovik` if needed.
-3. Run the `Sovik` scheme. Launch with `-demoData` to start with demo data.
+1. Open `Blundvik.xcodeproj`.
+2. Set your own team under **Signing & Capabilities** (HealthKit needs a paid developer account on a real device). Change the bundle ID `app.blundvik.Blundvik` if needed.
+3. Run the `Blundvik` scheme. Launch with `-demoData` to start with demo data.
 
 ```bash
-xcodebuild test -project Sovik.xcodeproj -scheme Sovik -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+xcodebuild test -project Blundvik.xcodeproj -scheme Blundvik -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
 | Folder | Contents |
 |---|---|
-| `Sovik/Logic` | HealthKit reading, night building, scores, illness detection, sauna/cold analytics |
-| `Sovik/Models` | Health data types and SwiftData models (sessions, night tags) |
-| `Sovik/Data` | Study catalog and demo data |
-| `Sovik/Views` | SwiftUI screens |
-| `SovikTests` | Unit tests |
+| `Blundvik/Logic` | HealthKit reading, night building, scores, illness detection, sauna/cold analytics |
+| `Blundvik/Models` | Health data types and SwiftData models (sessions, night tags) |
+| `Blundvik/Data` | Study catalog and demo data |
+| `Blundvik/Views` | SwiftUI screens |
+| `BlundvikTests` | Unit tests |
 
-The icon (a sleepy blob in a nightcap, Blovik's cousin) is drawn by `swift AppStore/Logo/make_icon.swift <output.png>`.
+The icon (Blovik's one-eyed blob, asleep under a crescent moon) is drawn by `swift AppStore/Logo/make_icon.swift <output.png>`.
 
 The research behind the app is in `RESEARCH.md`, `APPLE_WATCH.md`, `ILLNESS.md` and `HEAT_COLD.md`.

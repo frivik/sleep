@@ -303,7 +303,7 @@ struct TagsCard: View {
             }
             let thermal = report.thermalBefore
             if report.tags.isEmpty && thermal.isEmpty {
-                Text("Tag alcohol, late meals, hard training or travel so Sovik can explain changes and keep them out of your baseline.")
+                Text("Tag alcohol, late meals, hard training or travel so Blundvik can explain changes and keep them out of your baseline.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             FlowChips(items: report.tags.sorted { $0.rawValue < $1.rawValue }.map { ($0.title, $0.symbol, Theme.accent) }
