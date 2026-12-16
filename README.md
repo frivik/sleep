@@ -13,7 +13,7 @@ A free sleep and recovery app for iPhone. It reads what your Apple Watch records
 
 ## Privacy
 
-No account, no ads, no analytics, no networking code. Blundvik only reads from Apple Health; everything stays on the iPhone.
+No account, no ads, no analytics, no networking code. Blundvik only reads from Apple Health; everything stays on the iPhone. See the [privacy policy](https://pianoreader.github.io/blundvik/privacy.html).
 
 ## Building
 
@@ -38,3 +38,7 @@ xcodebuild test -project Blundvik.xcodeproj -scheme Blundvik -destination 'platf
 The icon (Blovik's one-eyed blob, asleep under a crescent moon) is drawn by `swift AppStore/Logo/make_icon.swift <output.png>`.
 
 The research behind the app is in `RESEARCH.md`, `APPLE_WATCH.md`, `ILLNESS.md` and `HEAT_COLD.md`.
+
+## License
+
+MIT. See `LICENSE`.
