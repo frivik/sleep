@@ -19,7 +19,7 @@
 /* Begin PBXFileReference section */
 		8B2000000000000000000001 /* FrivikSleep.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FrivikSleep.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8B2000000000000000000014 /* FrivikSleepTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FrivikSleepTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		8B2000000000000000000038 /* FrivikSleep.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FrivikSleep.entitlements; sourceTree = "<group>"; };
+		8B2000000000000000000038 /* FrivikSleep.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Project/Config/FrivikSleep.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -268,7 +268,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = FrivikSleep.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Project/Config/FrivikSleep.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = V9U2T23G6B;
@@ -281,7 +281,7 @@
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Frivik Sleep doesn't write to Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_FILE = "FrivikSleep-Info.plist";
+				INFOPLIST_FILE = "Project/Config/FrivikSleep-Info.plist";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -303,7 +303,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = FrivikSleep.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Project/Config/FrivikSleep.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = V9U2T23G6B;
@@ -316,7 +316,7 @@
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Frivik Sleep doesn't write to Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_FILE = "FrivikSleep-Info.plist";
+				INFOPLIST_FILE = "Project/Config/FrivikSleep-Info.plist";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

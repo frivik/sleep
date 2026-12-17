@@ -35,9 +35,11 @@ xcodebuild test -project FrivikSleep.xcodeproj -scheme FrivikSleep -destination 
 | `FrivikSleep/Views` | SwiftUI screens |
 | `FrivikSleepTests` | Unit tests |
 
-The icon (a bay at night under a crescent moon, from the Frivik family where every app is the same bay at another time of day) is drawn by `swift AppStore/Logo/make_icon.swift sleep <output.png>`.
+The icon (a bay at night under a crescent moon, from the Frivik family where every app is the same bay at another time of day) is drawn by `swift Project/AppStore/Logo/make_icon.swift sleep <output.png>`.
 
-The research behind the app is in `RESEARCH.md`, `APPLE_WATCH.md`, `ILLNESS.md` and `HEAT_COLD.md`.
+The research behind the app is in [`Project/Research`](Project/Research): [sleep scores](Project/Research/RESEARCH.md), [what Apple Watch records](Project/Research/APPLE_WATCH.md), [the illness warning](Project/Research/ILLNESS.md) and [sauna and cold plunge](Project/Research/HEAT_COLD.md).
+
+Everything else around the app (Info.plist and entitlements, App Store listing, screenshots and icon script) is in `Project/`.
 
 ## License
 
