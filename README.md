@@ -24,7 +24,7 @@ Requirements: Xcode 26 or later, iOS 17+.
 3. Run the `FrivikSleep` scheme. Launch with `-demoData` to start with demo data.
 
 ```bash
-xcodebuild test -project FrivikSleep.xcodeproj -scheme Frivik Sleep -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+xcodebuild test -project FrivikSleep.xcodeproj -scheme FrivikSleep -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
 | Folder | Contents |
@@ -35,7 +35,7 @@ xcodebuild test -project FrivikSleep.xcodeproj -scheme Frivik Sleep -destination
 | `FrivikSleep/Views` | SwiftUI screens |
 | `FrivikSleepTests` | Unit tests |
 
-The icon (Frivik Lift's one-eyed blob, asleep under a crescent moon) is drawn by `swift AppStore/Logo/make_icon.swift <output.png>`.
+The icon (a bay at night under a crescent moon, from the Frivik family where every app is the same bay at another time of day) is drawn by `swift AppStore/Logo/make_icon.swift sleep <output.png>`.
 
 The research behind the app is in `RESEARCH.md`, `APPLE_WATCH.md`, `ILLNESS.md` and `HEAT_COLD.md`.
 

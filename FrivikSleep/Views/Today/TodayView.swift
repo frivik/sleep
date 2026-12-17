@@ -21,13 +21,10 @@ struct TodayView: View {
                 .padding(.bottom, 24)
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Frivik Sleep")
+            .navigationTitle("Today")
+            // The start screen goes straight to last night; the title only labels the back button.
+            .toolbar(.hidden, for: .navigationBar)
             .refreshable { await model.load() }
-            .toolbar {
-                if model.isRefreshing && !model.reports.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) { ProgressView() }
-                }
-            }
             .sheet(item: $scoreSheet) { kind in
                 if let report = model.current {
                     ScoreDetailView(title: kind == .sleep ? "Sleep score" : "Health score",
@@ -53,6 +50,9 @@ struct TodayView: View {
             EmptyCard(symbol: "exclamationmark.triangle", title: "Couldn't read Apple Health", text: message)
         } else if let report = model.current {
             if model.waitingForLastNight { WaitingCard() }
+            if model.isRefreshing {
+                ProgressView().frame(maxWidth: .infinity)
+            }
             NightSwitcher(report: report)
             scores(report)
             if report.isCalibrating { CalibrationCard(report: report) }
@@ -148,22 +148,51 @@ private struct NightSwitcher: View {
     @Environment(AppModel.self) private var model
     let report: NightReport
 
+    /// "Last night" over the full date; older nights show the weekday over the date, so nothing repeats.
+    private var isRecent: Bool {
+        let cal = Calendar.current
+        return cal.isDateInToday(report.night.id) || cal.isDateInYesterday(report.night.id)
+    }
+
+    private var title: String {
+        isRecent ? Format.day(report.night.id) : report.night.id.formatted(.dateTime.weekday(.wide))
+    }
+
+    private var subtitle: String {
+        isRecent ? report.night.id.formatted(.dateTime.weekday(.wide).day().month(.wide))
+                 : report.night.id.formatted(.dateTime.day().month(.wide))
+    }
+
     var body: some View {
         let index = model.reports.firstIndex { $0.id == report.id } ?? 0
         HStack {
-            Button { select(index - 1) } label: { Image(systemName: "chevron.left") }
-                .disabled(index == 0)
+            arrow("chevron.left", label: "Previous night", disabled: index == 0) { select(index - 1) }
             Spacer()
-            VStack(spacing: 2) {
-                Text(Format.day(report.night.id)).font(.headline)
-                Text(report.night.id.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
+            VStack(spacing: 3) {
+                Text(title).font(.title3.weight(.semibold))
+                Text(subtitle).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
             }
             Spacer()
-            Button { select(index + 1) } label: { Image(systemName: "chevron.right") }
-                .disabled(index >= model.reports.count - 1)
+            arrow("chevron.right", label: "Next night", disabled: index >= model.reports.count - 1) { select(index + 1) }
         }
-        .font(.title3.weight(.semibold))
-        .padding(.vertical, 4)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .padding(.top, 8)
+    }
+
+    private func arrow(_ symbol: String, label: LocalizedStringKey, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .frame(width: 40, height: 40)
+                .foregroundStyle(.primary)
+                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .opacity(disabled ? 0.3 : 1)
+        .accessibilityLabel(Text(label))
     }
 
     private func select(_ i: Int) {
@@ -180,7 +209,7 @@ private struct WelcomeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: "moon.stars.fill").font(.system(size: 44)).foregroundStyle(Theme.gradient)
+            BayTile(time: .night, size: 64)
             Text("Understand your sleep").font(.title2.weight(.bold))
             Text("Frivik Sleep reads the sleep and vitals your Apple Watch records and scores them against current sleep research and your own normal. It also watches for early signs of illness and tracks your sauna and cold plunge sessions.")
                 .foregroundStyle(.secondary)

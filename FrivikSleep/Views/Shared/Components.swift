@@ -2,8 +2,10 @@ import SwiftUI
 import Charts
 
 enum Theme {
-    static let accent = Color(red: 0.45, green: 0.55, blue: 0.98)
-    static let accentSecondary = Color(red: 0.66, green: 0.45, blue: 0.98)
+    // Colours from the app icon: a violet from the night sky and the moon's warm gold.
+    static let accent = Color(red: 0.482, green: 0.424, blue: 0.941)          // 7B6CF0
+    static let accentSecondary = Color(red: 0.612, green: 0.549, blue: 1.0)   // 9C8CFF
+    static let moon = Color(red: 0.949, green: 0.710, blue: 0.267)            // F2B544, the icon's moon FFE3A3 made readable on white
     static let sauna = Color(red: 1.0, green: 0.45, blue: 0.22)
     static let cold = Color(red: 0.20, green: 0.75, blue: 0.95)
     static let good = Color(red: 0.30, green: 0.80, blue: 0.55)
@@ -11,8 +13,9 @@ enum Theme {
     static let bad = Color(red: 1.0, green: 0.36, blue: 0.40)
     static let cardRadius: CGFloat = 20
 
+    /// From night to morning, top to bottom.
     static var gradient: LinearGradient {
-        LinearGradient(colors: [accent, accentSecondary], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [accent, moon], startPoint: .top, endPoint: .bottom)
     }
 
     static func scoreColor(_ value: Double) -> Color {
@@ -123,7 +126,7 @@ struct StatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
-            Text(value).font(.title2.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(value).font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }
         .card()
@@ -147,7 +150,17 @@ struct EmptyCard: View {
     let text: String
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: symbol).font(.largeTitle).foregroundStyle(Theme.gradient)
+            ZStack(alignment: .bottomTrailing) {
+                BayTile(time: .night, rise: 0.35, size: 72)
+                Image(systemName: symbol)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(Theme.accent, in: Circle())
+                    .overlay(Circle().stroke(Color(uiColor: .secondarySystemGroupedBackground), lineWidth: 3))
+                    .offset(x: 8, y: 8)
+            }
+            .padding(.bottom, 6)
             Text(title).font(.headline)
             Text(text).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }

@@ -6,19 +6,35 @@
 <link rel="icon" href="icon.png">
 <title>Frivik Sleep – Free sleep and recovery app</title>
 <style>
-  :root { color-scheme: light dark; --accent: #7a64e8; }
+  :root { color-scheme: light dark; --accent: #7b6cf0; }
   body { font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 680px; margin: 0 auto; padding: 48px 24px 80px; }
   h1 { font-size: 40px; margin: 0; }
   h2 { font-size: 20px; margin: 36px 0 8px; }
   .lead { font-size: 20px; margin-top: 4px; }
   a { color: var(--accent); }
   ul { padding-left: 20px; }
+  .bay { position: relative; overflow: hidden; border-radius: 28px; padding: 28px 28px 96px; margin-bottom: 28px;
+         background: linear-gradient(#121238, #34306f); color: #ffffff; }
+  .bay img { border-radius: 22px; display: block; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .bay svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 80px; }
+  .bay .lead { opacity: .9; }
+  .family { display: flex; gap: 16px; align-items: center; text-decoration: none; color: inherit; padding: 14px; border-radius: 18px; background: rgba(127,127,127,.1); }
+  .family img { border-radius: 14px; flex: none; }
+  .family strong { color: var(--accent); }
 </style>
 </head>
 <body>
-<img src="icon.png" width="96" height="96" alt="" style="border-radius:22px;display:block;margin-bottom:16px">
-<h1>Frivik Sleep</h1>
-<p class="lead">A free sleep and recovery app for iPhone. It reads what your Apple Watch records in Apple Health and scores it against sleep research and your own normal.</p>
+<header class="bay">
+  <img src="icon.png" width="96" height="96" alt="">
+  <h1>Frivik Sleep</h1>
+  <p class="lead">A free sleep and recovery app for iPhone. It reads what your Apple Watch records in Apple Health and scores it against sleep research and your own normal.</p>
+  <svg viewBox="0 0 680 80" preserveAspectRatio="none" aria-hidden="true">
+    <rect y="22" width="680" height="58" fill="#23205a"/>
+    <g fill="#ffe3a3" opacity=".55"><rect x="290" y="36" width="100" height="6"/><rect x="305" y="50" width="70" height="6"/><rect x="318" y="64" width="44" height="6"/></g>
+    <path d="M0 0 C60 4 80 22 130 32 C90 50 50 70 0 80 Z" fill="#0a0a22"/>
+    <path d="M680 12 C620 14 600 30 560 42 C600 58 640 74 680 80 Z" fill="#0a0a22"/>
+  </svg>
+</header>
 
 <ul>
   <li>Sleep and health scores, with the study behind every part</li>
@@ -36,5 +52,12 @@
 
 <h2>Open source</h2>
 <p>The full source code is on <a href="https://github.com/frivik/sleep">GitHub</a> under the MIT license.</p>
+
+<h2>More free Frivik apps</h2>
+<p>Frivik is a small family of free, open-source apps with no accounts, ads or tracking. Each one is the same bay at its own time of day.</p>
+<a class="family" href="https://frivik.github.io/lift/">
+  <img src="https://frivik.github.io/lift/icon.png" width="64" height="64" alt="">
+  <span><strong>Frivik Lift</strong><br>A strength-training log for iPhone and Apple Watch that tells you what to lift next.</span>
+</a>
 </body>
 </html>
