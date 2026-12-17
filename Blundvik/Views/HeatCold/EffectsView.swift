@@ -56,7 +56,7 @@ struct EffectsView: View {
     }
 }
 
-private struct EffectRow: View {
+struct EffectRow: View {
     let effect: ThermalAnalytics.Effect
 
     var body: some View {
@@ -70,7 +70,7 @@ private struct EffectRow: View {
                         .fontWeight(.semibold).monospacedDigit()
                         .foregroundStyle(color(d))
                 } else {
-                    Text("\(min(effect.withSession, effect.without))/\(ThermalAnalytics.minimumNightsPerGroup) nights")
+                    Text("\(min(effect.withSession, effect.without, effect.needed)) of \(effect.needed) nights")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }

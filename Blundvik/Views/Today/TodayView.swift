@@ -23,6 +23,11 @@ struct TodayView: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Blundvik")
             .refreshable { await model.load() }
+            .toolbar {
+                if model.isRefreshing && !model.reports.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) { ProgressView() }
+                }
+            }
             .sheet(item: $scoreSheet) { kind in
                 if let report = model.current {
                     ScoreDetailView(title: kind == .sleep ? "Sleep score" : "Health score",
@@ -47,13 +52,20 @@ struct TodayView: View {
         } else if case .failed(let message) = model.state, model.reports.isEmpty {
             EmptyCard(symbol: "exclamationmark.triangle", title: "Couldn't read Apple Health", text: message)
         } else if let report = model.current {
+            if model.waitingForLastNight { WaitingCard() }
             NightSwitcher(report: report)
             scores(report)
+            if report.isCalibrating { CalibrationCard(report: report) }
             IllnessCard(report: report, showTags: { showTags = true })
             summary(report)
             HypnogramCard(night: report.night)
             VitalsCard(report: report)
             TagsCard(report: report, showTags: { showTags = true })
+            if let updated = model.lastUpdated, !model.demoMode {
+                Text("Updated \(updated.formatted(date: .omitted, time: .shortened)). Pull down to read Apple Health again.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+            }
         } else {
             EmptyCard(symbol: "applewatch", title: "No nights yet",
                       text: "Wear your Apple Watch to bed with Sleep tracking turned on. Your first night will appear here the next morning.")
@@ -90,6 +102,45 @@ struct TodayView: View {
             StatTile(title: "Asleep – awake", value: "\(Format.time(n.sleepStart)) – \(Format.time(n.sleepEnd))", symbol: "clock.fill")
             StatTile(title: "Regularity (SRI)", value: report.regularity.map { "\(Int($0.rounded()))" } ?? "–", symbol: "repeat")
         }
+    }
+}
+
+/// Shown in the morning until the Watch has sent last night to the iPhone.
+private struct WaitingCard: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "applewatch.radiowaves.left.and.right").font(.title2).foregroundStyle(Theme.accent)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Waiting for last night").font(.headline)
+                Text("Your Apple Watch sends the night to your iPhone after you wake up, usually within a few minutes once the Watch is unlocked and near your phone. This page updates on its own.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+    }
+}
+
+/// Baselines need about two weeks of nights before comparisons settle.
+struct CalibrationCard: View {
+    let report: NightReport
+
+    var body: some View {
+        let n = report.baselineNights
+        let target = Analyzer.calibratedNights
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Learning your normal", systemImage: "hourglass").font(.headline)
+                Spacer()
+                Text("\(n) of \(target) nights").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
+            }
+            ProgressView(value: Double(min(n, target)), total: Double(target)).tint(Theme.accent)
+            Text(n < Analyzer.minimumBaselineNights
+                 ? "Heart rate, HRV, breathing and temperature are compared with your own normal, which takes about two weeks to learn. Those comparisons and the illness warning start after \(Analyzer.minimumBaselineNights) nights; until then the scores use research norms only."
+                 : "Your normal range is set but still settling. Until night \(target), vital comparisons and the illness warning can jump around more than they will later.")
+                .font(.subheadline).foregroundStyle(.secondary)
+        }
+        .card()
     }
 }
 

@@ -31,7 +31,7 @@ struct RootView: View {
         .onChange(of: tags.map(\.day)) { _, _ in model.update(tags: tags, sessions: sessions) }
         .onChange(of: sessions.map(\.entry)) { _, _ in model.update(tags: tags, sessions: sessions) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active, model.state == .loaded { Task { await model.load() } }
+            if phase == .active { Task { await model.refresh() } }
         }
     }
 }

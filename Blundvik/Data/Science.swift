@@ -5,7 +5,7 @@ enum Study: String, CaseIterable, Identifiable {
     case watson2015, yin2017, ohayon2017, windred2024, ohayon2004, altini2021, appleStages
     case benDov2007, kinnunen2020, pietila2018, krauchi, tempredict, mishra2020, alavi2022
     case hirten2021, grzesiak2021, quer2021, laukkanen2015, haghayegh2019, cain2025, buijze2016
-    case pinero2024, kirby2021, sauna2022, laukkanenDementia
+    case pinero2024, kirby2021, sauna2022, laukkanenDementia, munoz2015
 
     var id: String { rawValue }
 
@@ -36,6 +36,7 @@ enum Study: String, CaseIterable, Identifiable {
         case .kirby2021: "Sauna after training: fast heat acclimation (2021)"
         case .sauna2022: "Exercise + sauna: fitness and blood pressure (RCT, 2022)"
         case .laukkanenDementia: "Sauna frequency and dementia (Finland, 2017)"
+        case .munoz2015: "HRV from 1-minute readings (3,387 adults, 2015)"
         }
     }
 
@@ -65,6 +66,7 @@ enum Study: String, CaseIterable, Identifiable {
         case .pinero2024: "Cold immersion right after strength training reduces muscle growth. Plunge on rest days or hours after lifting."
         case .kirby2021: "Most heat adaptation happens in the first 3 weeks (9–12 sessions); 7 weeks added little."
         case .sauna2022: "Sauna after exercise improved fitness, systolic blood pressure and cholesterol more than exercise alone over 8 weeks."
+        case .munoz2015: "RMSSD from readings as short as 10–60 seconds closely matched the standard 5-minute recording. Blundvik computes RMSSD from the Watch's 1-minute beat-to-beat readings."
         case .laukkanenDementia: "4–7 sessions a week linked to a 66 % lower dementia risk vs once a week. Observational, men only."
         }
     }
@@ -97,6 +99,7 @@ enum Study: String, CaseIterable, Identifiable {
         case .kirby2021: s = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7862510/"
         case .sauna2022: s = "https://pubmed.ncbi.nlm.nih.gov/35785965/"
         case .laukkanenDementia: s = "https://pubmed.ncbi.nlm.nih.gov/27932366/"
+        case .munoz2015: s = "https://doi.org/10.1371/journal.pone.0138921"
         }
         return URL(string: s)!
     }
@@ -111,7 +114,7 @@ enum Study: String, CaseIterable, Identifiable {
     var topic: Topic {
         switch self {
         case .watson2015, .yin2017, .ohayon2017, .windred2024, .ohayon2004, .altini2021, .appleStages: .sleep
-        case .benDov2007, .kinnunen2020, .pietila2018, .krauchi: .vitals
+        case .benDov2007, .kinnunen2020, .munoz2015, .pietila2018, .krauchi: .vitals
         case .tempredict, .mishra2020, .alavi2022, .hirten2021, .grzesiak2021, .quer2021: .illness
         case .laukkanen2015, .haghayegh2019, .cain2025, .buijze2016, .pinero2024, .kirby2021, .sauna2022, .laukkanenDementia: .heatCold
         }

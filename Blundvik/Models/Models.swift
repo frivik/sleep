@@ -100,6 +100,7 @@ final class ThermalSession {
 
 enum NightTagKind: String, Codable, CaseIterable, Identifiable {
     case alcohol, lateMeal, hardTraining, travel, stress, caffeine, period, sick
+    case nap, screens, warmRoom, sleepAid, relaxed
     var id: String { rawValue }
 
     var title: String {
@@ -112,6 +113,11 @@ enum NightTagKind: String, Codable, CaseIterable, Identifiable {
         case .caffeine: "Late caffeine"
         case .period: "Period"
         case .sick: "Feeling sick"
+        case .nap: "Daytime nap"
+        case .screens: "Screens in bed"
+        case .warmRoom: "Warm bedroom"
+        case .sleepAid: "Sleep aid / melatonin"
+        case .relaxed: "Relaxing evening"
         }
     }
 
@@ -125,11 +131,21 @@ enum NightTagKind: String, Codable, CaseIterable, Identifiable {
         case .caffeine: "cup.and.saucer.fill"
         case .period: "drop.fill"
         case .sick: "facemask.fill"
+        case .nap: "powersleep"
+        case .screens: "iphone"
+        case .warmRoom: "thermometer.sun.fill"
+        case .sleepAid: "pills.fill"
+        case .relaxed: "leaf.fill"
         }
     }
 
     /// Tags that can raise night heart rate / temperature and so explain an illness warning.
-    var explainsStrain: Bool { self != .sick && self != .caffeine }
+    var explainsStrain: Bool {
+        switch self {
+        case .alcohol, .lateMeal, .hardTraining, .travel, .stress, .period, .warmRoom: true
+        case .sick, .caffeine, .nap, .screens, .sleepAid, .relaxed: false
+        }
+    }
 }
 
 /// What happened before a night, tagged by the user. Keyed by the day you woke up.

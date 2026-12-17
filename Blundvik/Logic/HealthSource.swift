@@ -37,6 +37,7 @@ final class HealthKitSource: HealthSource {
         var types = Set<HKObjectType>(quantityTypes.map { HKQuantityType($0) })
         types.insert(HKCategoryType(.sleepAnalysis))
         types.insert(HKObjectType.workoutType())
+        types.insert(HKSeriesType.heartbeat())
         types.insert(HKCharacteristicType(.dateOfBirth))
         return types
     }
@@ -58,11 +59,19 @@ final class HealthKitSource: HealthSource {
     }
 
     func load(days: Int) async throws -> HealthSnapshot {
-        guard isAvailable else { throw HealthError.unavailable }
-        let from = Calendar.current.date(byAdding: .day, value: -days, to: .now)!
+        try await load(from: Calendar.current.date(byAdding: .day, value: -days, to: .now)!)
+    }
 
-        async let stages = sleep(from: from)
-        async let hr = quantities(.heartRate, .count().unitDivided(by: .minute()), from: from)
+    /// Reads everything that starts at or after `from`.
+    func load(from: Date) async throws -> HealthSnapshot {
+        guard isAvailable else { throw HealthError.unavailable }
+
+        // Sleep first: heart rate and beat-to-beat data are only read around sleep, which keeps
+        // the load fast (a year of all-day heart rate is hundreds of thousands of samples).
+        let stages = try await sleep(from: from)
+        let windows = Self.sleepWindows(stages)
+
+        async let hr = quantities(.heartRate, .count().unitDivided(by: .minute()), from: from, within: windows)
         async let hrv = quantities(.heartRateVariabilitySDNN, .secondUnit(with: .milli), from: from)
         async let resp = quantities(.respiratoryRate, .count().unitDivided(by: .minute()), from: from)
         async let temp = quantities(.appleSleepingWristTemperature, .degreeCelsius(), from: from)
@@ -74,7 +83,7 @@ final class HealthKitSource: HealthSource {
         async let workouts = workouts(from: from)
 
         var snapshot = HealthSnapshot()
-        snapshot.stages = try await stages
+        snapshot.stages = stages
         snapshot.heartRate = try await hr
         snapshot.hrv = try await hrv
         snapshot.respiratoryRate = try await resp
@@ -88,24 +97,114 @@ final class HealthKitSource: HealthSource {
         if #available(iOS 18.0, *) {
             snapshot.breathingDisturbances = (try? await quantities(.appleSleepingBreathingDisturbances, .count(), from: from)) ?? []
         }
+        snapshot.rmssd = (try? await rmssd(from: from, within: windows)) ?? []
         return snapshot
+    }
+
+    /// Calls `handler` whenever new sleep data arrives in Health while the app is running
+    /// (the Watch usually syncs last night a few minutes after you wake up).
+    func observeSleep(_ handler: @escaping @Sendable () -> Void) {
+        guard isAvailable, observer == nil else { return }
+        let query = HKObserverQuery(sampleType: HKCategoryType(.sleepAnalysis), predicate: nil) { _, completion, error in
+            if error == nil { handler() }
+            completion()
+        }
+        observer = query
+        store.execute(query)
+    }
+    private var observer: HKObserverQuery?
+
+    /// Sleep periods padded by an hour on each side, merged where they overlap.
+    static func sleepWindows(_ stages: [StageInterval]) -> [DateInterval] {
+        let pad: TimeInterval = 3600
+        var result: [DateInterval] = []
+        for s in stages.filter({ $0.stage != .inBed && $0.end > $0.start }).sorted(by: { $0.start < $1.start }) {
+            let start = s.start.addingTimeInterval(-pad), end = s.end.addingTimeInterval(pad)
+            if let last = result.last, start <= last.end {
+                result[result.count - 1] = DateInterval(start: last.start, end: max(last.end, end))
+            } else {
+                result.append(DateInterval(start: start, end: end))
+            }
+        }
+        return result
     }
 
     private func predicate(from: Date) -> NSPredicate {
         HKQuery.predicateForSamples(withStart: from, end: nil)
     }
 
-    private func quantities(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, from: Date, scale: Double = 1) async throws -> [TimedValue] {
-        let descriptor = HKSampleQueryDescriptor(
-            predicates: [.quantitySample(type: HKQuantityType(id), predicate: predicate(from: from))],
-            sortDescriptors: [SortDescriptor(\.startDate)]
-        )
+    private func predicate(within windows: [DateInterval]) -> NSPredicate {
+        NSCompoundPredicate(orPredicateWithSubpredicates: windows.map {
+            HKQuery.predicateForSamples(withStart: $0.start, end: $0.end, options: .strictStartDate)
+        })
+    }
+
+    private func quantities(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, from: Date, within windows: [DateInterval]? = nil,
+                            scale: Double = 1) async throws -> [TimedValue] {
+        // Many windows go in batches, so no single query gets a huge predicate.
+        let predicates: [NSPredicate]
+        if let windows {
+            let recent = windows.filter { $0.end > from }
+            predicates = stride(from: 0, to: recent.count, by: 40).map { i in
+                NSCompoundPredicate(andPredicateWithSubpredicates: [predicate(from: from), predicate(within: Array(recent[i..<min(i + 40, recent.count)]))])
+            }
+        } else {
+            predicates = [predicate(from: from)]
+        }
+        var result: [TimedValue] = []
         do {
-            return try await descriptor.result(for: store).map {
-                TimedValue(date: $0.startDate, value: $0.quantity.doubleValue(for: unit) * scale)
+            for p in predicates {
+                let descriptor = HKSampleQueryDescriptor(
+                    predicates: [.quantitySample(type: HKQuantityType(id), predicate: p)],
+                    sortDescriptors: [SortDescriptor(\.startDate)]
+                )
+                result += try await descriptor.result(for: store).map {
+                    TimedValue(date: $0.startDate, value: $0.quantity.doubleValue(for: unit) * scale)
+                }
             }
         } catch let error as HKError where error.code == .errorAuthorizationNotDetermined || error.code == .errorAuthorizationDenied {
             return []
+        }
+        return result.sorted { $0.date < $1.date }
+    }
+
+    // MARK: RMSSD
+
+    /// RMSSD for every beat-to-beat series recorded around sleep. Each series is read once and cached.
+    private func rmssd(from: Date, within windows: [DateInterval]) async throws -> [TimedValue] {
+        let recent = windows.filter { $0.end > from }
+        guard !recent.isEmpty else { return [] }
+        var cache = RMSSDCache.load()
+        var result: [TimedValue] = []
+        for i in stride(from: 0, to: recent.count, by: 40) {
+            let p = NSCompoundPredicate(andPredicateWithSubpredicates: [predicate(from: from), predicate(within: Array(recent[i..<min(i + 40, recent.count)]))])
+            let query = HKSampleQueryDescriptor(predicates: [.sample(type: HKSeriesType.heartbeat(), predicate: p)],
+                                                sortDescriptors: [SortDescriptor(\.startDate)])
+            for case let series as HKHeartbeatSeriesSample in try await query.result(for: store) {
+                let key = series.uuid.uuidString
+                let value: Double
+                if let cached = cache[key] {
+                    value = cached
+                } else {
+                    value = HRVMath.rmssd(try await beats(of: series)) ?? -1
+                    cache[key] = value
+                }
+                if value > 0 { result.append(TimedValue(date: series.startDate, value: value)) }
+            }
+        }
+        RMSSDCache.save(cache)
+        return result
+    }
+
+    private func beats(of series: HKHeartbeatSeriesSample) async throws -> [HRVMath.Beat] {
+        try await withCheckedThrowingContinuation { continuation in
+            var beats: [HRVMath.Beat] = []
+            let query = HKHeartbeatSeriesQuery(heartbeatSeries: series) { _, time, gap, done, error in
+                if let error { continuation.resume(throwing: error); return }
+                beats.append(HRVMath.Beat(time: time, precededByGap: gap))
+                if done { continuation.resume(returning: beats) }
+            }
+            store.execute(query)
         }
     }
 
@@ -136,5 +235,21 @@ final class HealthKitSource: HealthSource {
             sortDescriptors: [SortDescriptor(\.startDate)]
         )
         return try await descriptor.result(for: store).map { DateInterval(start: $0.startDate, end: max($0.startDate, $0.endDate)) }
+    }
+}
+
+/// RMSSD per heartbeat series (by sample id), so each series is only read from Health once.
+/// −1 marks a series that was too noisy to use.
+enum RMSSDCache {
+    private static var url: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("rmssd.json")
+    }
+
+    static func load() -> [String: Double] {
+        (try? JSONDecoder().decode([String: Double].self, from: Data(contentsOf: url))) ?? [:]
+    }
+
+    static func save(_ cache: [String: Double]) {
+        try? JSONEncoder().encode(cache).write(to: url, options: .atomic)
     }
 }

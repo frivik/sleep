@@ -47,7 +47,8 @@ struct TimedValue: Hashable {
 struct HealthSnapshot {
     var stages: [StageInterval] = []
     var heartRate: [TimedValue] = []          // bpm
-    var hrv: [TimedValue] = []                // SDNN, ms
+    var hrv: [TimedValue] = []                // SDNN, ms (Apple's HRV value)
+    var rmssd: [TimedValue] = []              // ms, computed from the beat-to-beat series behind each HRV reading
     var respiratoryRate: [TimedValue] = []    // breaths/min
     var wristTemperature: [TimedValue] = []   // °C, one per night (Series 8+)
     var oxygenSaturation: [TimedValue] = []   // %
@@ -59,6 +60,29 @@ struct HealthSnapshot {
     var workouts: [DateInterval] = []
 
     var isEmpty: Bool { stages.isEmpty }
+
+    /// Keeps everything that started before `cutoff` and takes the rest from `newer`
+    /// (which was read from `cutoff` on), so a refresh only has to read the last few days.
+    func merging(_ newer: HealthSnapshot, from cutoff: Date) -> HealthSnapshot {
+        func keep(_ old: [TimedValue], _ new: [TimedValue]) -> [TimedValue] {
+            old.filter { $0.date < cutoff } + new.filter { $0.date >= cutoff }
+        }
+        var s = self
+        s.stages = stages.filter { $0.start < cutoff } + newer.stages.filter { $0.start >= cutoff }
+        s.heartRate = keep(heartRate, newer.heartRate)
+        s.hrv = keep(hrv, newer.hrv)
+        s.rmssd = keep(rmssd, newer.rmssd)
+        s.respiratoryRate = keep(respiratoryRate, newer.respiratoryRate)
+        s.wristTemperature = keep(wristTemperature, newer.wristTemperature)
+        s.oxygenSaturation = keep(oxygenSaturation, newer.oxygenSaturation)
+        s.breathingDisturbances = keep(breathingDisturbances, newer.breathingDisturbances)
+        s.restingHeartRate = keep(restingHeartRate, newer.restingHeartRate)
+        s.vo2Max = keep(vo2Max, newer.vo2Max)
+        s.systolic = keep(systolic, newer.systolic)
+        s.diastolic = keep(diastolic, newer.diastolic)
+        s.workouts = workouts.filter { $0.start < cutoff } + newer.workouts.filter { $0.start >= cutoff }
+        return s
+    }
 }
 
 /// One main sleep period, with the vitals measured during it.
@@ -82,7 +106,10 @@ struct Night: Identifiable, Hashable {
     var lowestHeartRate: Double?
     var lowestHeartRateTime: Date?
     var averageHeartRate: Double?
+    /// SDNN, as Apple Health stores it.
     var hrv: Double?
+    /// RMSSD from the beat-to-beat readings, when Health has them.
+    var rmssd: Double?
     var respiratoryRate: Double?
     var wristTemperature: Double?
     var oxygenAverage: Double?
@@ -90,6 +117,10 @@ struct Night: Identifiable, Hashable {
     var breathingDisturbances: Double?
 
     var day: Date { id }
+
+    /// The HRV value used for scores: RMSSD when available (what sleep research and Oura use), else SDNN.
+    var hrvValue: Double? { rmssd ?? hrv }
+    var hrvMetric: String? { rmssd != nil ? "RMSSD" : hrv != nil ? "SDNN" : nil }
     var window: TimeInterval { sleepEnd.timeIntervalSince(sleepStart) }
 
     /// Time asleep / time in bed. Falls back to the first-to-last-sleep window when

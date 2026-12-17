@@ -71,7 +71,7 @@ enum Vital: String, CaseIterable, Identifiable {
         switch self {
         case .sleepingHeartRate: night.averageHeartRate
         case .lowestHeartRate: night.lowestHeartRate
-        case .hrv: night.hrv
+        case .hrv: night.hrvValue
         case .respiratoryRate: night.respiratoryRate
         case .wristTemperature: night.wristTemperature
         case .oxygen: night.oxygenAverage
@@ -91,6 +91,8 @@ struct VitalReading: Identifiable, Hashable {
     var vital: Vital
     var value: Double
     var baseline: Baseline?
+    /// "RMSSD" or "SDNN" for HRV.
+    var metric: String? = nil
     var id: String { vital.rawValue }
 
     var z: Double? { baseline.map { ($0.spread > 0) ? (value - $0.center) / $0.spread : 0 } }
@@ -167,7 +169,12 @@ struct NightReport: Identifiable, Hashable {
     var tags: Set<NightTagKind>
     /// Sessions that ended in the 12 hours before falling asleep.
     var thermalBefore: [ThermalEntry]
+    /// Earlier nights the vitals were compared with (up to 60 days back).
+    var baselineNights: Int = 0
     var id: Date { night.id }
+
+    /// Baselines are still being learned (under two weeks of nights).
+    var isCalibrating: Bool { baselineNights < Analyzer.calibratedNights }
 
     func reading(_ vital: Vital) -> VitalReading? { vitals.first { $0.vital == vital } }
 
@@ -185,6 +192,8 @@ struct AnalysisSettings {
 enum Analyzer {
     static let baselineDays = 60
     static let minimumBaselineNights = 7
+    /// Nights after which a baseline is considered settled.
+    static let calibratedNights = 14
 
     static func analyze(nights: [Night], tags: [Date: Set<NightTagKind>], sessions: [ThermalEntry],
                         settings: AnalysisSettings = AnalysisSettings(), calendar: Calendar = .current) -> [NightReport] {
@@ -203,7 +212,8 @@ enum Analyzer {
             var readings: [VitalReading] = []
             for vital in Vital.allCases {
                 guard let value = vital.value(of: night) else { continue }
-                readings.append(VitalReading(vital: vital, value: value, baseline: baseline(vital, history)))
+                readings.append(VitalReading(vital: vital, value: value, baseline: baseline(vital, history, like: night),
+                                             metric: vital == .hrv ? night.hrvMetric : nil))
             }
 
             let regularity = sleepRegularity(nights: sorted, endingAt: index, calendar: calendar)
@@ -217,13 +227,20 @@ enum Analyzer {
                                      readings: readings, sessions: sessions, night: night)
 
             reports.append(NightReport(night: night, sleepScore: sleep, healthScore: health, illness: illness,
-                                       vitals: readings, regularity: regularity, tags: nightTags, thermalBefore: before))
+                                       vitals: readings, regularity: regularity, tags: nightTags, thermalBefore: before,
+                                       baselineNights: history.count))
         }
         return reports
     }
 
-    static func baseline(_ vital: Vital, _ history: [Night]) -> Baseline? {
-        let values = history.compactMap { vital.value(of: $0) }
+    /// For HRV the baseline uses the same measure as `night` (RMSSD and SDNN aren't comparable).
+    static func baseline(_ vital: Vital, _ history: [Night], like night: Night? = nil) -> Baseline? {
+        let values: [Double]
+        if vital == .hrv, let night {
+            values = history.compactMap { night.rmssd != nil ? $0.rmssd : $0.hrv }
+        } else {
+            values = history.compactMap { vital.value(of: $0) }
+        }
         guard values.count >= minimumBaselineNights, let center = Stats.median(values) else { return nil }
         let spread = max(Stats.robustSD(values) ?? 0, vital.minimumSpread(center: center))
         return Baseline(center: center, spread: spread, count: values.count)
@@ -311,7 +328,8 @@ enum Analyzer {
                 study: .windred2024))
         }
 
-        if night.totalSleep > 0 {
+        // Only when stages were recorded: sleep written as plain "asleep" (older watches, other apps) has none.
+        if night.totalSleep > 0, night.deep + night.rem + night.core > 0 {
             // Age norms (Ohayon 2004).
             let deepNorm = settings.age < 30 ? 0.13 : settings.age < 50 ? 0.11 : settings.age < 65 ? 0.09 : 0.07
             let remNorm = settings.age < 65 ? 0.20 : 0.18

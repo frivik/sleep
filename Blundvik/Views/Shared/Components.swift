@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 
 enum Theme {
     static let accent = Color(red: 0.45, green: 0.55, blue: 0.98)
@@ -153,5 +154,24 @@ struct EmptyCard: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)
         .card()
+    }
+}
+
+extension View {
+    /// Calls `action` with the date under a tap on a chart's plot area (nil outside it).
+    /// Unlike `chartXSelection`, the result stays after the finger lifts.
+    func chartTap(_ action: @escaping (Date?) -> Void) -> some View {
+        chartOverlay { proxy in
+            GeometryReader { geo in
+                Rectangle().fill(.clear).contentShape(Rectangle())
+                    .onTapGesture { location in
+                        guard let plot = proxy.plotFrame else { return action(nil) }
+                        let frame = geo[plot]
+                        let x = location.x - frame.origin.x
+                        guard x >= 0, x <= frame.width else { return action(nil) }
+                        action(proxy.value(atX: x, as: Date.self))
+                    }
+            }
+        }
     }
 }

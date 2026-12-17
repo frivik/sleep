@@ -19,8 +19,71 @@ enum ThermalAnalytics {
         }
     }
 
+    /// Time span of the minutes chart.
+    enum HistoryRange: String, CaseIterable, Identifiable {
+        case month, quarter, year
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .month: "4 weeks"
+            case .quarter: "3 months"
+            case .year: "Year"
+            }
+        }
+
+        /// Days for 4 weeks, weeks otherwise.
+        var unit: Calendar.Component { self == .month ? .day : .weekOfYear }
+        var count: Int {
+            switch self {
+            case .month: 28
+            case .quarter: 13
+            case .year: 52
+            }
+        }
+
+        /// Short history: show days so a few sessions aren't one lonely bar.
+        static func suggested(firstSession: Date?, now: Date = .now) -> HistoryRange {
+            guard let first = firstSession else { return .month }
+            return now.timeIntervalSince(first) < 35 * 86400 ? .month : .quarter
+        }
+    }
+
+    /// Minutes in one day or week, split by temperature band.
+    struct HeatBucket: Identifiable, Hashable {
+        var start: Date
+        var end: Date
+        var sessions: Int
+        var minutes: Double
+        /// Minutes per band label, in band order; bands without minutes are left out.
+        var bands: [BandMinutes]
+        var id: Date { start }
+    }
+
+    struct BandMinutes: Hashable {
+        var label: String
+        var minutes: Double
+    }
+
+    static func buckets(_ sessions: [ThermalEntry], kind: ThermalKind, range: HistoryRange,
+                        now: Date = .now, calendar: Calendar = .current) -> [HeatBucket] {
+        let current = calendar.dateInterval(of: range.unit == .day ? .day : .weekOfYear, for: now)!.start
+        return (0..<range.count).reversed().map { back in
+            let start = calendar.date(byAdding: range.unit, value: -back, to: current)!
+            let end = calendar.date(byAdding: range.unit, value: 1, to: start)!
+            let inside = sessions.filter { $0.kind == kind && $0.start >= start && $0.start < end }
+            let bands = kind.bands.compactMap { band -> BandMinutes? in
+                let m = inside.filter { band.contains($0.temperature) }.reduce(0) { $0 + $1.minutes }
+                return m > 0 ? BandMinutes(label: band.label, minutes: m) : nil
+            }
+            return HeatBucket(start: start, end: end, sessions: inside.count,
+                              minutes: inside.reduce(0) { $0 + $1.minutes }, bands: bands)
+        }
+    }
+
     /// Weeks in a row (up to and including this one, or last week if this one isn't done yet) with at least `target` sessions.
     static func streak(_ sessions: [ThermalEntry], kind: ThermalKind, target: Int, now: Date = .now, calendar: Calendar = .current) -> Int {
+        guard target > 0 else { return 0 }
         let buckets = weeks(sessions, kind: kind, count: 104, now: now, calendar: calendar)
         var streak = 0
         for (i, bucket) in buckets.reversed().enumerated() {
@@ -99,7 +162,7 @@ enum ThermalAnalytics {
             case .efficiency: r.night.efficiency * 100
             case .latency: r.night.latency.map { $0 / 60 }
             case .sleepingHeartRate: r.night.averageHeartRate
-            case .hrv: r.night.hrv
+            case .hrv: r.night.hrvValue
             }
         }
     }
@@ -111,6 +174,8 @@ enum ThermalAnalytics {
         var withSession: Int
         var without: Int
         var difference: Stats.Difference?
+        /// Nights needed in the smaller group before a difference is shown.
+        var needed: Int = ThermalAnalytics.minimumNightsPerGroup
         var id: String { metric.rawValue }
     }
 
@@ -222,7 +287,7 @@ enum ThermalAnalytics {
             let value: Double?
             switch metric {
             case .restingHeartRate: value = avg(snapshot.restingHeartRate)
-            case .hrv: value = Stats.mean(inMonth.compactMap { $0.night.hrv })
+            case .hrv: value = Stats.mean(inMonth.compactMap { $0.night.hrvValue })
             case .vo2Max: value = avg(snapshot.vo2Max)
             case .systolic: value = avg(snapshot.systolic)
             case .sleepScore: value = Stats.mean(inMonth.map { Double($0.sleepScore.value) })
@@ -253,7 +318,7 @@ enum ThermalAnalytics {
         func values(_ range: Range<Date>) -> [Double] {
             switch metric {
             case .restingHeartRate: snapshot.restingHeartRate.filter { range.contains($0.date) }.map(\.value)
-            case .hrv: reports.filter { range.contains($0.night.id) }.compactMap { $0.night.hrv }
+            case .hrv: reports.filter { range.contains($0.night.id) }.compactMap { $0.night.hrvValue }
             case .vo2Max: snapshot.vo2Max.filter { range.contains($0.date) }.map(\.value)
             case .systolic: snapshot.systolic.filter { range.contains($0.date) }.map(\.value)
             case .sleepScore: reports.filter { range.contains($0.night.id) }.map { Double($0.sleepScore.value) }

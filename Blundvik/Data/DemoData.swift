@@ -34,6 +34,8 @@ enum DemoData {
 
     static func make(now: Date = .now, calendar: Calendar = .current) -> Plan {
         var rng = SeededRandom(seed: 42)
+        // Separate generator for the everyday tags, so adding them didn't change the rest of the demo.
+        var tagRng = SeededRandom(seed: 7)
         var snapshot = HealthSnapshot()
         var sessions: [ThermalSession] = []
         var tags: [(Date, [NightTagKind])] = []
@@ -76,7 +78,15 @@ enum DemoData {
             var nightTags: [NightTagKind] = []
             if weekday == 7, rng.normal() > -0.3 { nightTags.append(.alcohol) }
             if weekday == 2 || weekday == 4, rng.normal() > 0.8 { nightTags.append(.hardTraining) }
+            let everyday = daysAgo > 2 // keep the demo cold at the end free of other explanations
+            if everyday, !weekend, Double.random(in: 0..<1, using: &tagRng) < 0.18 { nightTags.append(.caffeine) }
+            if everyday, Double.random(in: 0..<1, using: &tagRng) < 0.2 { nightTags.append(.screens) }
+            if everyday, !weekend, Double.random(in: 0..<1, using: &tagRng) < 0.1 { nightTags.append(.stress) }
+            if everyday, Double.random(in: 0..<1, using: &tagRng) < 0.08 { nightTags.append(.lateMeal) }
+            if everyday, weekend, Double.random(in: 0..<1, using: &tagRng) < 0.3 { nightTags.append(.relaxed) }
             let alcohol = nightTags.contains(.alcohol)
+            let caffeine = nightTags.contains(.caffeine), screens = nightTags.contains(.screens)
+            let stress = nightTags.contains(.stress), lateMeal = nightTags.contains(.lateMeal)
 
             // Illness: a cold building up over the last three nights.
             let illness: Double = daysAgo <= 2 ? [1.0, 0.75, 0.35][daysAgo] : 0
@@ -85,22 +95,23 @@ enum DemoData {
 
             // Bedtime and duration.
             let bedHour = (weekend ? 23.6 : 23.0) + rng.normal(0, saunaPhase ? 0.3 : 0.45)
-            let latency = max(3, rng.normal(saunaEnd != nil ? 9 : 13, 5)) * 60
+            let latency = (max(3, rng.normal(saunaEnd != nil ? 9 : 13, 5)) + (caffeine ? 12 : 0) + (screens ? 8 : 0) + (stress ? 6 : 0)) * 60
             let inBedStart = eveningDay.addingTimeInterval(bedHour * 3600)
             let sleepStart = inBedStart.addingTimeInterval(latency)
             var duration = rng.normal(weekend ? 7.6 : 7.1, 0.5) * 3600
             duration -= alcohol ? 1200 : 0
+            duration -= (caffeine ? 1500 : 0) + (screens ? 900 : 0) + (stress ? 1200 : 0)
             duration += illness * 2400
             let sleepEnd = sleepStart.addingTimeInterval(duration)
 
             snapshot.stages.append(StageInterval(stage: .inBed, start: inBedStart, end: sleepEnd.addingTimeInterval(300), source: "demo.phone"))
             let saunaBonus = saunaEnd.map { sleepStart.timeIntervalSince($0) < 4 * 3600 } ?? false
-            snapshot.stages += hypnogram(from: sleepStart, to: sleepEnd, deepBoost: (saunaBonus ? 0.12 : 0) - (alcohol ? 0.15 : 0),
-                                         awakenings: alcohol ? 3 : Int.random(in: 0...2, using: &rng), rng: &rng)
+            snapshot.stages += hypnogram(from: sleepStart, to: sleepEnd, deepBoost: (saunaBonus ? 0.12 : 0) - (alcohol ? 0.15 : 0) - (caffeine ? 0.12 : 0) - (lateMeal ? 0.06 : 0),
+                                         awakenings: (alcohol ? 3 : Int.random(in: 0...2, using: &rng)) + (stress ? 1 : 0), rng: &rng)
 
             // Vitals.
             let fitness = saunaPhase ? Double(saunaStartDaysAgo - daysAgo) / Double(saunaStartDaysAgo) : 0
-            let baseHR = 54 - fitness * 2 + (alcohol ? 6 : 0) + illness * 7 + rng.normal(0, 1)
+            let baseHR = 54 - fitness * 2 + (alcohol ? 6 : 0) + illness * 7 + (lateMeal ? 3 : 0) + (stress ? 2 : 0) + rng.normal(0, 1)
             var t = sleepStart
             while t < sleepEnd {
                 let pos = t.timeIntervalSince(sleepStart) / duration
@@ -108,9 +119,13 @@ enum DemoData {
                 snapshot.heartRate.append(TimedValue(date: t, value: (baseHR + curve + rng.normal(0, 1.2)).rounded()))
                 t = t.addingTimeInterval(300 + rng.normal(0, 30))
             }
-            let baseHRV = 46 + fitness * 4 - (alcohol ? 14 : 0) - illness * 15
+            let baseHRV = 46 + fitness * 4 - (alcohol ? 14 : 0) - illness * 15 - (stress ? 6 : 0) - (lateMeal ? 4 : 0)
             for i in 0..<4 {
-                snapshot.hrv.append(TimedValue(date: sleepStart.addingTimeInterval(Double(i) * duration / 4 + 1800), value: max(12, rng.normal(baseHRV, 6))))
+                let hrv = max(12, rng.normal(baseHRV, 6))
+                let at = sleepStart.addingTimeInterval(Double(i) * duration / 4 + 1800)
+                snapshot.hrv.append(TimedValue(date: at, value: hrv))
+                // 1-minute RMSSD runs a little above SDNN at night.
+                snapshot.rmssd.append(TimedValue(date: at, value: max(10, hrv * 1.12 + Double.random(in: -4...4, using: &tagRng))))
                 snapshot.respiratoryRate.append(TimedValue(date: sleepStart.addingTimeInterval(Double(i) * duration / 4 + 900),
                                                            value: rng.normal(14.4 + illness * 1.6 + (alcohol ? 0.4 : 0), 0.25)))
                 snapshot.oxygenSaturation.append(TimedValue(date: sleepStart.addingTimeInterval(Double(i) * duration / 4 + 1200),

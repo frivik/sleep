@@ -36,7 +36,7 @@ struct TrendsView: View {
                                    color: Theme.stageColor(.awake), rule: 20, ruleLabel: "20 min", bars: true)
                         ScheduleChart(reports: reports)
                         ForEach([Vital.sleepingHeartRate, .hrv, .respiratoryRate], id: \.self) { vital in
-                            TrendChart(title: vital.title, unit: vital.unit,
+                            TrendChart(title: vital == .hrv ? hrvTitle : vital.title, unit: vital.unit,
                                        points: reports.compactMap { r in
                                            r.reading(vital).map { .init(date: r.night.id, value: $0.value, low: $0.baseline?.low, high: $0.baseline?.high) }
                                        },
@@ -50,6 +50,7 @@ struct TrendsView: View {
                                        }
                                    },
                                    color: Theme.warn, rule: 0, digits: 2)
+                        TagEffectsCard()
                     }
                 }
                 .padding(.horizontal)
@@ -58,6 +59,10 @@ struct TrendsView: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Trends")
         }
+    }
+
+    private var hrvTitle: String {
+        reports.last?.reading(.hrv)?.metric.map { "HRV (\($0))" } ?? "HRV"
     }
 
     private var averages: some View {
@@ -189,5 +194,77 @@ struct ScheduleChart: View {
             StudyLink(study: .windred2024)
         }
         .card()
+    }
+}
+
+/// Which tags go with better or worse sleep, from all your nights.
+struct TagEffectsCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let summaries = TagAnalytics.summaries(model.reports)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("What affects your sleep").font(.headline)
+            if summaries.isEmpty {
+                Text("Tag your days on Today (alcohol, late caffeine, screens in bed, stress…). After \(TagAnalytics.minimumTaggedNights) tagged nights, this shows how each one changes your sleep score.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            ForEach(summaries) { s in
+                NavigationLink { TagEffectsView(tag: s.tag) } label: {
+                    HStack {
+                        Image(systemName: s.tag.symbol).frame(width: 28).foregroundStyle(Theme.accent)
+                        Text(s.tag.title)
+                        Spacer()
+                        if let d = s.sleepScore {
+                            Text("\(Format.signed(d.difference, digits: 0)) pts")
+                                .fontWeight(.semibold).monospacedDigit()
+                                .foregroundStyle(d.isClear ? (d.difference > 0 ? Theme.good : Theme.bad) : .secondary)
+                        } else {
+                            Text("\(s.nights) of \(TagAnalytics.minimumTaggedNights) nights").foregroundStyle(.secondary)
+                        }
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                    }
+                    .font(.subheadline)
+                }
+                .buttonStyle(.plain)
+            }
+            if !summaries.isEmpty {
+                Text("Sleep score on tagged nights vs your other nights, from all your data. Grey means no clear difference yet.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .card()
+    }
+}
+
+struct TagEffectsView: View {
+    @Environment(AppModel.self) private var model
+    let tag: NightTagKind
+
+    var body: some View {
+        let effects = TagAnalytics.effects(model.reports, tag: tag)
+        List {
+            Section {
+                Text("Nights tagged \(tag.title.lowercased()) compared with your other nights\(tag == .sick ? "" : ", leaving out nights you felt sick"). The range shows how sure the estimate is: when it crosses zero, there's no clear difference yet. Tags often come together (a late meal with alcohol, say), so treat this as a hint, not proof.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            Section("Difference on tagged nights") {
+                ForEach(effects) { EffectRow(effect: $0) }
+            }
+            if let study {
+                Section { StudyLink(study: study) }
+            }
+        }
+        .navigationTitle(tag.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var study: Study? {
+        switch tag {
+        case .alcohol: .pietila2018
+        case .warmRoom: .krauchi
+        case .sick: .alavi2022
+        default: nil
+        }
     }
 }

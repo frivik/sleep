@@ -41,9 +41,13 @@ struct SettingsView: View {
                     Text("Used for sleep duration targets and deep/REM sleep norms, which change with age.")
                 }
 
-                Section("Weekly targets") {
-                    Stepper("Sauna: \(saunaTarget)× a week", value: $saunaTarget, in: 1...7)
-                    Stepper("Cold plunge: \(coldTarget)× a week", value: $coldTarget, in: 1...7)
+                Section {
+                    Stepper("Sauna: \(targetLabel(saunaTarget))", value: $saunaTarget, in: 0...7)
+                    Stepper("Cold plunge: \(targetLabel(coldTarget))", value: $coldTarget, in: 0...7)
+                } header: {
+                    Text("Weekly targets")
+                } footer: {
+                    Text("Set a target to 0 to turn off its weekly goal and streak.")
                 }
 
                 Section("How Blundvik works") {
@@ -62,6 +66,8 @@ struct SettingsView: View {
         }
     }
 }
+
+private func targetLabel(_ target: Int) -> String { target == 0 ? "off" : "\(target)× a week" }
 
 private var demoFooter: String {
     #if DEBUG
@@ -106,7 +112,7 @@ struct AboutScoresView: View {
                 row("Last night's sleep", "35 %", "The sleep score above.")
                 row("Sleep this week", "15 %", "Average of the last 7 nights.")
                 row("Sleeping heart rate", "15 %", "Higher than normal lowers it.")
-                row("HRV", "15 %", "Lower than normal lowers it.")
+                row("HRV", "15 %", "Lower than normal lowers it. RMSSD from the Watch's beat-to-beat readings, or Apple's SDNN when those are missing.")
                 row("Breathing rate", "10 %", "Higher than normal lowers it.")
                 row("Wrist temperature", "10 %", "Any shift from normal lowers it.")
                 row("Sauna habit", "+1 to +3", "1, 2–3 or 4+ sessions a week over the last 4 weeks.")

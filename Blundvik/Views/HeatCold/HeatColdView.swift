@@ -11,6 +11,9 @@ struct HeatColdView: View {
     @State private var kind: ThermalKind = .sauna
     @State private var editing: EditTarget?
     @State private var showAll = false
+    /// nil: picked from how long you've been logging.
+    @State private var historyRange: ThermalAnalytics.HistoryRange?
+    @State private var selectedBucket: Date?
 
     struct EditTarget: Identifiable {
         var session: ThermalSession?
@@ -71,22 +74,27 @@ struct HeatColdView: View {
 
     private var weekCard: some View {
         let week = ThermalAnalytics.weeks(entries, kind: kind, count: 1).first!
-        let streak = ThermalAnalytics.streak(entries, kind: kind, target: target)
+        let streak = target > 0 ? ThermalAnalytics.streak(entries, kind: kind, target: target) : 0
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("This week").font(.subheadline).foregroundStyle(.secondary)
-                    Text("\(week.sessions) of \(target) sessions").font(.title2.weight(.bold))
+                    Text(target > 0 ? "\(week.sessions) of \(target) sessions" : "\(week.sessions) session\(week.sessions == 1 ? "" : "s")")
+                        .font(.title2.weight(.bold))
                     Text("\(Format.roundLength(week.minutes, kind: kind))\(kind == .cold ? " min" : "") in total")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
-                VStack(spacing: 2) {
-                    Text("\(streak)").font(.title.weight(.bold)).foregroundStyle(color)
-                    Text(streak == 1 ? "week streak" : "weeks streak").font(.caption).foregroundStyle(.secondary)
+                if target > 0 {
+                    VStack(spacing: 2) {
+                        Text("\(streak)").font(.title.weight(.bold)).foregroundStyle(color)
+                        Text(streak == 1 ? "week streak" : "weeks streak").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
-            ProgressView(value: min(1, Double(week.sessions) / Double(max(1, target)))).tint(color)
+            if target > 0 {
+                ProgressView(value: min(1, Double(week.sessions) / Double(target))).tint(color)
+            }
             Button {
                 editing = EditTarget(session: nil)
             } label: {
@@ -107,21 +115,79 @@ struct HeatColdView: View {
     }
 
     private var weeklyChart: some View {
-        let weeks = ThermalAnalytics.weeks(entries, kind: kind, count: 12)
+        let range = historyRange ?? ThermalAnalytics.HistoryRange.suggested(firstSession: sessions.last?.start)
+        let buckets = ThermalAnalytics.buckets(entries, kind: kind, range: range)
+        let picked = selectedBucket.flatMap { t in buckets.first { $0.start <= t && t < $0.end } }
+        let daily = range.unit == .day
+        let total = buckets.reduce(0) { $0 + $1.minutes }
+        let count = buckets.reduce(0) { $0 + $1.sessions }
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Minutes per week").font(.headline)
-            Chart(weeks) { w in
-                BarMark(x: .value("Week", w.weekStart, unit: .weekOfYear), y: .value("Minutes", w.minutes))
-                    .foregroundStyle(color.gradient)
-                    .cornerRadius(3)
-                    .annotation(position: .top) {
-                        if w.sessions > 0 { Text("\(w.sessions)×").font(.caption2).foregroundStyle(.secondary) }
+            HStack(alignment: .firstTextBaseline) {
+                Text(daily ? "Minutes per day" : "Minutes per week").font(.headline)
+                Spacer()
+                Menu {
+                    Picker("Range", selection: Binding(get: { range }, set: { historyRange = $0; selectedBucket = nil })) {
+                        ForEach(ThermalAnalytics.HistoryRange.allCases) { Text($0.title).tag($0) }
                     }
+                } label: {
+                    Label(range.title, systemImage: "chevron.up.chevron.down").font(.subheadline)
+                }
             }
-            .chartXAxis { AxisMarks(values: .stride(by: .month)) { AxisValueLabel(format: .dateTime.month(.abbreviated)) } }
-            .frame(height: 150)
+            Group {
+                if let picked {
+                    let when = daily ? picked.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                                     : "Week of \(picked.start.formatted(.dateTime.day().month(.abbreviated)))"
+                    Text("\(when): \(picked.sessions) session\(picked.sessions == 1 ? "" : "s"), \(length(picked.minutes))"
+                         + (picked.bands.isEmpty ? "" : " (" + picked.bands.map { "\(length($0.minutes)) at \($0.label)" }.joined(separator: ", ") + ")"))
+                } else {
+                    Text("\(count) session\(count == 1 ? "" : "s"), \(length(total)) in this period. Colours show the temperature; tap a bar for details.")
+                }
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: 32, alignment: .topLeading)
+
+            Chart {
+                ForEach(buckets) { b in
+                    ForEach(b.bands, id: \.label) { part in
+                        BarMark(x: .value("Date", b.start, unit: daily ? .day : .weekOfYear),
+                                y: .value("Minutes", part.minutes))
+                            .foregroundStyle(by: .value("Temperature", part.label))
+                            .opacity(picked == nil || picked == b ? 1 : 0.35)
+                    }
+                }
+            }
+            .chartForegroundStyleScale(domain: kind.bands.map(\.label), range: bandColors)
+            .chartTap { t in
+                let tapped = t.flatMap { t in buckets.first { $0.start <= t && t < $0.end } }
+                selectedBucket = (tapped == nil || tapped == picked) ? nil : tapped?.start
+            }
+            .chartXAxis {
+                switch range {
+                case .month:
+                    AxisMarks(values: .stride(by: .weekOfYear)) {
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+                    }
+                case .quarter:
+                    AxisMarks(values: .stride(by: .month)) {
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.month(.abbreviated))
+                    }
+                case .year:
+                    AxisMarks(values: .stride(by: .month, count: 2)) {
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.month(.narrow))
+                    }
+                }
+            }
+            .chartLegend(position: .bottom, alignment: .leading)
+            .frame(height: 190)
         }
         .card()
+    }
+
+    private func length(_ minutes: Double) -> String {
+        Format.roundLength(minutes, kind: kind) + (kind == .cold ? " min" : "")
     }
 
     private var progressChart: some View {
@@ -157,7 +223,8 @@ struct HeatColdView: View {
 
     private var bandColors: [Color] {
         kind == .sauna
-            ? [Color.yellow, Color.orange, Theme.sauna, Color.red]
+            ? [Color(red: 1.0, green: 0.80, blue: 0.25), Color(red: 1.0, green: 0.58, blue: 0.20),
+               Color(red: 0.93, green: 0.33, blue: 0.20), Color(red: 0.70, green: 0.10, blue: 0.22)]
             : [Color(red: 0.1, green: 0.3, blue: 0.9), Color.blue, Theme.cold, Color.teal]
     }
 

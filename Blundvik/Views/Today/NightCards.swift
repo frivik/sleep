@@ -33,10 +33,12 @@ struct IllnessCard: View {
     var body: some View {
         let a = report.illness
         if !a.hasBaseline {
-            Label("Learning your normal. The illness warning starts after 7 nights.", systemImage: "hourglass")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .card()
+            if !report.isCalibrating {
+                Label("The illness warning needs heart rate, HRV, breathing rate or wrist temperature from your Apple Watch.", systemImage: "applewatch.slash")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .card()
+            }
         } else if a.level == .none && a.signals.isEmpty {
             Label(a.level.title, systemImage: "checkmark.shield.fill")
                 .font(.subheadline.weight(.medium))
@@ -96,6 +98,8 @@ struct IllnessCard: View {
 
 struct HypnogramCard: View {
     let night: Night
+    /// Time under the finger while touching the chart.
+    @State private var selected: Date?
 
     /// Chart row per stage: Awake on top, Deep at the bottom.
     private static func row(_ stage: SleepStage) -> Double { Double(3 - stage.level) }
@@ -129,6 +133,7 @@ struct HypnogramCard: View {
 
     var body: some View {
         let segs = segments
+        let picked = selected.flatMap { t in segs.first { $0.start <= t && t < $0.end } }
         VStack(alignment: .leading, spacing: 12) {
             Text("Sleep stages").font(.headline)
             Chart {
@@ -141,6 +146,7 @@ struct HypnogramCard: View {
                         yEnd: .value("Row", r + 0.38)
                     )
                     .foregroundStyle(Theme.stageColor(s.stage))
+                    .opacity(picked == nil || picked == s ? 1 : 0.35)
                     .cornerRadius(3)
                     if i + 1 < segs.count, segs[i + 1].start.timeIntervalSince(s.end) < 60 {
                         let next = Self.row(segs[i + 1].stage)
@@ -151,6 +157,19 @@ struct HypnogramCard: View {
                         }
                     }
                 }
+                if let picked, let t = selected {
+                    RuleMark(x: .value("Selected", t))
+                        .foregroundStyle(Color.secondary.opacity(0.5))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        .annotation(position: .top, spacing: 2, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                            StageCallout(segment: picked)
+                        }
+                }
+            }
+            .chartTap { t in
+                // Tapping the block that's already shown hides it again.
+                let tapped = t.flatMap { t in segs.first { $0.start <= t && t < $0.end } }
+                selected = (tapped == nil || tapped == picked) ? nil : t
             }
             .chartYScale(domain: -0.5...3.5)
             .chartXScale(domain: (segs.first?.start ?? night.sleepStart)...(segs.last?.end ?? night.sleepEnd))
@@ -170,6 +189,9 @@ struct HypnogramCard: View {
                 }
             }
             .frame(height: 170)
+            .padding(.top, 34) // room for the callout above the chart
+            Text("Tap a block to see its times.")
+                .font(.caption).foregroundStyle(.secondary)
 
             HStack(spacing: 0) {
                 stageTotal("Deep", night.deep, .deep)
@@ -179,6 +201,20 @@ struct HypnogramCard: View {
             }
         }
         .card()
+    }
+
+    private struct StageCallout: View {
+        let segment: StageInterval
+        var body: some View {
+            VStack(spacing: 1) {
+                Text(segment.stage == .asleep ? "Asleep" : segment.stage.title).font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.stageColor(segment.stage))
+                Text("\(Format.time(segment.start))–\(Format.time(segment.end)) · \(Format.duration(segment.duration))")
+                    .font(.caption2).monospacedDigit().foregroundStyle(.primary)
+            }
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
     }
 
     private func stageTotal(_ title: String, _ seconds: TimeInterval, _ stage: SleepStage) -> some View {
@@ -197,6 +233,8 @@ struct HypnogramCard: View {
 
 struct VitalsCard: View {
     let report: NightReport
+    @State private var info: VitalReading?
+    @State private var showBreathing = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -205,21 +243,31 @@ struct VitalsCard: View {
                 Text("No vitals recorded for this night.").font(.subheadline).foregroundStyle(.secondary)
             }
             ForEach(report.vitals) { r in
-                VitalRow(reading: r)
+                Button { info = r } label: { VitalRow(reading: r).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows what this vital means")
             }
             if let bd = report.night.breathingDisturbances {
-                HStack {
-                    Image(systemName: "wind").frame(width: 24).foregroundStyle(Theme.accent)
-                    Text("Breathing disturbances")
-                    Spacer()
-                    Text(Format.number(bd, digits: 1)).monospacedDigit().fontWeight(.semibold)
+                Button { showBreathing = true } label: {
+                    HStack {
+                        Image(systemName: "wind").frame(width: 24).foregroundStyle(Theme.accent)
+                        Text("Breathing disturbances")
+                        Image(systemName: "info.circle").font(.caption).foregroundStyle(.tertiary)
+                        Spacer()
+                        Text(Format.number(bd, digits: 1)).monospacedDigit().fontWeight(.semibold)
+                    }
+                    .font(.subheadline)
+                    .contentShape(Rectangle())
                 }
-                .font(.subheadline)
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows what breathing disturbances mean")
             }
-            Text("The band shows your usual range over the last 60 nights.")
+            Text("The band shows your usual range over the last 60 nights. Tap a vital to learn more.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .card()
+        .sheet(item: $info) { VitalInfoView(reading: $0, night: report.night.id) }
+        .sheet(isPresented: $showBreathing) { BreathingInfoView(night: report.night) }
     }
 }
 
@@ -239,6 +287,8 @@ struct VitalRow: View {
             HStack {
                 Image(systemName: reading.vital.symbol).frame(width: 24).foregroundStyle(tint)
                 Text(reading.vital.title)
+                if let metric = reading.metric { Text(metric).font(.caption).foregroundStyle(.secondary) }
+                Image(systemName: "info.circle").font(.caption).foregroundStyle(.tertiary)
                 Spacer()
                 if reading.vital == .wristTemperature, let dev = reading.deviation {
                     Text("\(Format.signed(dev, digits: 2)) °C").monospacedDigit().fontWeight(.semibold)
@@ -303,7 +353,7 @@ struct TagsCard: View {
             }
             let thermal = report.thermalBefore
             if report.tags.isEmpty && thermal.isEmpty {
-                Text("Tag alcohol, late meals, hard training or travel so Blundvik can explain changes and keep them out of your baseline.")
+                Text("Tag alcohol, late meals, screens in bed or travel. Blundvik uses tags to explain changes and, in Trends, shows what each one does to your sleep.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             FlowChips(items: report.tags.sorted { $0.rawValue < $1.rawValue }.map { ($0.title, $0.symbol, Theme.accent) }
@@ -363,7 +413,11 @@ struct TagSheet: View {
                 } footer: {
                     Text("Tagged nights explain illness warnings, and \"Feeling sick\" nights are kept out of your normal range. Alcohol is known to lower night-time recovery in a dose-dependent way.")
                 }
-                Section { StudyLink(study: .pietila2018) }
+                Section {
+                    StudyLink(study: .pietila2018)
+                } footer: {
+                    Text("After 5 tagged nights, Trends → What affects your sleep compares them with your other nights.")
+                }
             }
             .navigationTitle(Format.day(day))
             .navigationBarTitleDisplayMode(.inline)

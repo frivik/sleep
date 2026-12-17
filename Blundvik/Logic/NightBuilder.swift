@@ -33,6 +33,7 @@ enum NightBuilder {
 
         let heartRate = snapshot.heartRate.sorted { $0.date < $1.date }
         let hrv = snapshot.hrv.sorted { $0.date < $1.date }
+        let rmssd = snapshot.rmssd.sorted { $0.date < $1.date }
         let resp = snapshot.respiratoryRate.sorted { $0.date < $1.date }
         let temp = snapshot.wristTemperature.sorted { $0.date < $1.date }
         let spo2 = snapshot.oxygenSaturation.sorted { $0.date < $1.date }
@@ -40,7 +41,7 @@ enum NightBuilder {
 
         return bestPerDay.map { day, session in
             makeNight(day: day, session: session, inBed: inBed,
-                      heartRate: heartRate, hrv: hrv, resp: resp, temp: temp, spo2: spo2, disturbances: disturbances)
+                      heartRate: heartRate, hrv: hrv, rmssd: rmssd, resp: resp, temp: temp, spo2: spo2, disturbances: disturbances)
         }
         .sorted { $0.id < $1.id }
     }
@@ -67,7 +68,7 @@ enum NightBuilder {
     }
 
     private static func makeNight(day: Date, session: [StageInterval], inBed: [StageInterval],
-                                  heartRate: [TimedValue], hrv: [TimedValue], resp: [TimedValue],
+                                  heartRate: [TimedValue], hrv: [TimedValue], rmssd: [TimedValue], resp: [TimedValue],
                                   temp: [TimedValue], spo2: [TimedValue], disturbances: [TimedValue]) -> Night {
         let asleepIntervals = session.filter { $0.stage.isAsleep }.sorted { $0.start < $1.start }
         let sleepStart = asleepIntervals.first?.start ?? session[0].start
@@ -140,6 +141,7 @@ enum NightBuilder {
             lowestHeartRateTime: lowestTime,
             averageHeartRate: mean(hrValues.map(\.value)),
             hrv: mean(values(hrv, from: sleepStart, to: sleepEnd).map(\.value)),
+            rmssd: mean(values(rmssd, from: sleepStart, to: sleepEnd).map(\.value)),
             respiratoryRate: mean(values(resp, from: sleepStart, to: sleepEnd).map(\.value)),
             wristTemperature: closest(temp, to: sleepEnd, from: sleepStart.addingTimeInterval(-3 * 3600), to: sleepEnd.addingTimeInterval(6 * 3600)),
             oxygenAverage: mean(spo2Values),
