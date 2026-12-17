@@ -313,14 +313,19 @@ final class BlundvikTests: XCTestCase {
             ThermalEntry(kind: .sauna, start: date(27, 20), end: date(27, 21), temperature: 95, minutes: 10, longestRound: 10),
             ThermalEntry(kind: .cold, start: date(27, 21), end: date(27, 21), temperature: 8, minutes: 2, longestRound: 2),
         ]
-        let days = ThermalAnalytics.buckets(sessions, kind: .sauna, range: .month, now: now, calendar: cal)
-        XCTAssertEqual(days.count, 28)
-        let day = days[26]
-        XCTAssertEqual(day.sessions, 2)
-        XCTAssertEqual(day.minutes, 40)
-        XCTAssertEqual(day.bands.map(\.label), ["80–89 °C", "90 °C and up"])
-        XCTAssertEqual(ThermalAnalytics.buckets(sessions, kind: .sauna, range: .year, now: now, calendar: cal).count, 52)
-        XCTAssertEqual(ThermalAnalytics.HistoryRange.suggested(firstSession: date(20, 12), now: now), .month)
-        XCTAssertEqual(ThermalAnalytics.HistoryRange.suggested(firstSession: nil, now: now), .month)
+        // History starts this week: weekly view still shows 4 weeks, ending with this one.
+        let weeks = ThermalAnalytics.buckets(sessions, kind: .sauna, range: .weeks, now: now, calendar: cal)
+        XCTAssertEqual(weeks.count, 4)
+        let week = weeks.last!
+        XCTAssertEqual(week.sessions, 2)
+        XCTAssertEqual(week.minutes, 40)
+        XCTAssertEqual(week.bands.map(\.label), ["80–89 °C", "90 °C and up"])
+        XCTAssertEqual(ThermalAnalytics.buckets(sessions, kind: .sauna, range: .months, now: now, calendar: cal).count, 3)
+        // A long history is capped.
+        let old = sessions + [ThermalEntry(kind: .sauna, start: date(1, 18).addingTimeInterval(-400 * 86400), end: date(1, 19), temperature: 80, minutes: 20, longestRound: 10)]
+        XCTAssertEqual(ThermalAnalytics.buckets(old, kind: .sauna, range: .weeks, now: now, calendar: cal).count, 13)
+        XCTAssertEqual(ThermalAnalytics.buckets(old, kind: .sauna, range: .months, now: now, calendar: cal).count, 12)
+        XCTAssertEqual(ThermalAnalytics.HistoryRange.suggested(sessions: 3, firstSession: date(20, 12), now: now), .sessions)
+        XCTAssertEqual(ThermalAnalytics.HistoryRange.suggested(sessions: 40, firstSession: date(1, 12).addingTimeInterval(-90 * 86400), now: now), .weeks)
     }
 }

@@ -20,32 +20,39 @@ enum ThermalAnalytics {
     }
 
     /// Time span of the minutes chart.
+    /// What the minutes chart shows: single sessions, or totals per week or month.
     enum HistoryRange: String, CaseIterable, Identifiable {
-        case month, quarter, year
+        case sessions, weeks, months
         var id: String { rawValue }
 
         var title: String {
             switch self {
-            case .month: "4 weeks"
-            case .quarter: "3 months"
-            case .year: "Year"
+            case .sessions: "Sessions"
+            case .weeks: "Weeks"
+            case .months: "Months"
             }
         }
 
-        /// Days for 4 weeks, weeks otherwise.
-        var unit: Calendar.Component { self == .month ? .day : .weekOfYear }
-        var count: Int {
-            switch self {
-            case .month: 28
-            case .quarter: 13
-            case .year: 52
-            }
+        var unit: Calendar.Component { self == .months ? .month : .weekOfYear }
+
+        /// Most recent sessions shown one by one.
+        static let sessionCount = 12
+
+        /// Weeks or months from the one with your first session to now, so a short history
+        /// fills the chart instead of sitting at its right edge. At least 4 weeks / 3 months.
+        func count(firstSession: Date?, now: Date = .now, calendar: Calendar = .current) -> Int {
+            let (minimum, maximum) = self == .months ? (3, 12) : (4, 13)
+            guard let first = firstSession,
+                  let a = calendar.dateInterval(of: unit, for: first)?.start,
+                  let b = calendar.dateInterval(of: unit, for: now)?.start else { return minimum }
+            let elapsed = calendar.dateComponents([unit], from: a, to: b).value(for: unit) ?? 0
+            return min(maximum, max(minimum, elapsed + 1))
         }
 
-        /// Short history: show days so a few sessions aren't one lonely bar.
-        static func suggested(firstSession: Date?, now: Date = .now) -> HistoryRange {
-            guard let first = firstSession else { return .month }
-            return now.timeIntervalSince(first) < 35 * 86400 ? .month : .quarter
+        /// One bar per session until there are enough weeks for weekly totals to say something.
+        static func suggested(sessions: Int, firstSession: Date?, now: Date = .now) -> HistoryRange {
+            guard let first = firstSession else { return .sessions }
+            return sessions < 10 || now.timeIntervalSince(first) < 42 * 86400 ? .sessions : .weeks
         }
     }
 
@@ -65,10 +72,12 @@ enum ThermalAnalytics {
         var minutes: Double
     }
 
+    /// Totals per week or month (not for `.sessions`).
     static func buckets(_ sessions: [ThermalEntry], kind: ThermalKind, range: HistoryRange,
                         now: Date = .now, calendar: Calendar = .current) -> [HeatBucket] {
-        let current = calendar.dateInterval(of: range.unit == .day ? .day : .weekOfYear, for: now)!.start
-        return (0..<range.count).reversed().map { back in
+        let current = calendar.dateInterval(of: range.unit, for: now)!.start
+        let first = sessions.filter { $0.kind == kind }.map(\.start).min()
+        return (0..<range.count(firstSession: first, now: now, calendar: calendar)).reversed().map { back in
             let start = calendar.date(byAdding: range.unit, value: -back, to: current)!
             let end = calendar.date(byAdding: range.unit, value: 1, to: start)!
             let inside = sessions.filter { $0.kind == kind && $0.start >= start && $0.start < end }

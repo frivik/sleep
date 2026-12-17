@@ -161,6 +161,15 @@ extension View {
     /// Calls `action` with the date under a tap on a chart's plot area (nil outside it).
     /// Unlike `chartXSelection`, the result stays after the finger lifts.
     func chartTap(_ action: @escaping (Date?) -> Void) -> some View {
+        chartTapValue(Date.self, action)
+    }
+
+    /// Same for a chart with category (text) values on the x axis.
+    func chartTapCategory(_ action: @escaping (String?) -> Void) -> some View {
+        chartTapValue(String.self, action)
+    }
+
+    private func chartTapValue<V: Plottable>(_ type: V.Type, _ action: @escaping (V?) -> Void) -> some View {
         chartOverlay { proxy in
             GeometryReader { geo in
                 Rectangle().fill(.clear).contentShape(Rectangle())
@@ -169,7 +178,7 @@ extension View {
                         let frame = geo[plot]
                         let x = location.x - frame.origin.x
                         guard x >= 0, x <= frame.width else { return action(nil) }
-                        action(proxy.value(atX: x, as: Date.self))
+                        action(proxy.value(atX: x, as: V.self))
                     }
             }
         }
