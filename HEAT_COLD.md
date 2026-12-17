@@ -28,7 +28,7 @@ https://pmc.ncbi.nlm.nih.gov/articles/PMC5025014
 https://pubmed.ncbi.nlm.nih.gov/11072768/
 https://pmc.ncbi.nlm.nih.gov/articles/PMC4580772
 
-**Cold right after strength training blunts muscle growth** — meta-analyses (Piñero et al. 2024 on hypertrophy; 2023 on strength, mostly when the trained limbs are cooled). Relevant for Blovik users: leave a few hours between lifting and a plunge, or plunge on rest days.
+**Cold right after strength training blunts muscle growth** — meta-analyses (Piñero et al. 2024 on hypertrophy; 2023 on strength, mostly when the trained limbs are cooled). Relevant for Frivik Lift users: leave a few hours between lifting and a plunge, or plunge on rest days.
 https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11235606/
 https://pubmed.ncbi.nlm.nih.gov/35068365/
 
@@ -95,7 +95,7 @@ https://pubmed.ncbi.nlm.nih.gov/29897261/
 ### How to show it honestly
 - Before/after: compare a metric's average in the 4 weeks before starting (or before a big increase) with the 4 weeks after the first 3 weeks of acclimation.
 - Rolling correlation: 4-week sauna minutes vs 4-week metric average, only after ~3 months of data, with an uncertainty range.
-- Show likely confounders on the same chart: training volume (workouts in HealthKit, including Blovik if it writes there), season, illness periods, alcohol tags. Say "these moved together", never "sauna caused this".
+- Show likely confounders on the same chart: training volume (workouts in HealthKit, including Frivik Lift if it writes there), season, illness periods, alcohol tags. Say "these moved together", never "sauna caused this".
 
 ## Effect on my sleep (personal experiment)
 

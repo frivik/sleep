@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8B2000000000000000000006"
-               BuildableName = "Blundvik.app"
-               BlueprintName = "Blundvik"
-               ReferencedContainer = "container:Blundvik.xcodeproj">
+               BuildableName = "FrivikSleep.app"
+               BlueprintName = "FrivikSleep"
+               ReferencedContainer = "container:FrivikSleep.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8B200000000000000000001C"
-               BuildableName = "BlundvikTests.xctest"
-               BlueprintName = "BlundvikTests"
-               ReferencedContainer = "container:Blundvik.xcodeproj">
+               BuildableName = "FrivikSleepTests.xctest"
+               BlueprintName = "FrivikSleepTests"
+               ReferencedContainer = "container:FrivikSleep.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -56,9 +56,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B2000000000000000000006"
-            BuildableName = "Blundvik.app"
-            BlueprintName = "Blundvik"
-            ReferencedContainer = "container:Blundvik.xcodeproj">
+            BuildableName = "FrivikSleep.app"
+            BlueprintName = "FrivikSleep"
+            ReferencedContainer = "container:FrivikSleep.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -73,9 +73,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B2000000000000000000006"
-            BuildableName = "Blundvik.app"
-            BlueprintName = "Blundvik"
-            ReferencedContainer = "container:Blundvik.xcodeproj">
+            BuildableName = "FrivikSleep.app"
+            BlueprintName = "FrivikSleep"
+            ReferencedContainer = "container:FrivikSleep.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

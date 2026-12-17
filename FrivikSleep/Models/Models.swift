@@ -167,6 +167,6 @@ final class NightTag {
     }
 }
 
-enum BlundvikSchema {
+enum FrivikSleepSchema {
     static let models: [any PersistentModel.Type] = [ThermalSession.self, NightTag.self]
 }

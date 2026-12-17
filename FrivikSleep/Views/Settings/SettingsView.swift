@@ -32,7 +32,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Data")
                 } footer: {
-                    Text("Blundvik only reads from Apple Health. To change what it can read, open the Health app → your profile → Apps → Blundvik.\(demoFooter)")
+                    Text("Frivik Sleep only reads from Apple Health. To change what it can read, open the Health app → your profile → Apps → Frivik Sleep.\(demoFooter)")
                 }
 
                 Section {
@@ -50,7 +50,7 @@ struct SettingsView: View {
                     Text("Set a target to 0 to turn off its weekly goal and streak.")
                 }
 
-                Section("How Blundvik works") {
+                Section("How Frivik Sleep works") {
                     NavigationLink("The science") { ScienceView() }
                     NavigationLink("About the scores") { AboutScoresView() }
                 }
@@ -59,7 +59,7 @@ struct SettingsView: View {
                     Label("No account, no ads, no analytics, no network. Everything stays on this iPhone.", systemImage: "lock.fill")
                         .font(.subheadline)
                 } footer: {
-                    Text("Blundvik is not a medical device and doesn't diagnose anything. If something worries you, talk to a doctor.")
+                    Text("Frivik Sleep is not a medical device and doesn't diagnose anything. If something worries you, talk to a doctor.")
                 }
             }
             .navigationTitle("Settings")

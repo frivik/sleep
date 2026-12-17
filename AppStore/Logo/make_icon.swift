@@ -1,4 +1,4 @@
-// Draws the Blundvik app icon: Blovik's one-eyed blob, asleep under a crescent moon.
+// Draws the Frivik Sleep app icon: Frivik Lift's one-eyed blob, asleep under a crescent moon.
 // Run: swift AppStore/Logo/make_icon.swift <output.png> [size]
 import CoreGraphics
 import Foundation
@@ -32,12 +32,12 @@ func radial(_ color: CGColor, _ clear: CGColor, at c: CGPoint, radius: CGFloat) 
 
 let ink = rgb(0x15123A)
 
-// Background: deep night blue, like Blovik's plum.
+// Background: deep night blue, like Frivik Lift's plum.
 linear([rgb(0x2C2A6E), rgb(0x0F0E2A)], from: CGPoint(x: 0, y: 0), to: CGPoint(x: 1024, y: 1024))
 // Soft glow behind the creature.
 radial(rgb(0x8C7BFF, 0.30), rgb(0x8C7BFF, 0), at: CGPoint(x: 512, y: 620), radius: 440)
 
-// Crescent moon above, where Blovik has its barbell.
+// Crescent moon above, where Frivik Lift has its barbell.
 let moon = CGPoint(x: 512, y: 250)
 radial(rgb(0xFFE3A3, 0.22), rgb(0xFFE3A3, 0), at: moon, radius: 200)
 ctx.saveGState()
@@ -53,7 +53,7 @@ ctx.restoreGState()
 ctx.setFillColor(rgb(0x6E5BD6))
 for x in [CGFloat(420), 604] { ctx.fillEllipse(in: CGRect(x: x - 62, y: 806, width: 124, height: 70)) }
 
-// Body: the same wobbly blob as Blovik, in lavender.
+// Body: the same wobbly blob as Frivik Lift, in lavender.
 let center = CGPoint(x: 512, y: 640)
 let body = CGMutablePath()
 let steps = 240

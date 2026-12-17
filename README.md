@@ -1,4 +1,4 @@
-# Blundvik
+# Frivik Sleep
 
 A free sleep and recovery app for iPhone. It reads what your Apple Watch records in Apple Health and scores it against sleep research and your own normal. No watch app needed.
 
@@ -13,29 +13,29 @@ A free sleep and recovery app for iPhone. It reads what your Apple Watch records
 
 ## Privacy
 
-No account, no ads, no analytics, no networking code. Blundvik only reads from Apple Health; everything stays on the iPhone. See the [privacy policy](https://pianoreader.github.io/blundvik/privacy.html).
+No account, no ads, no analytics, no networking code. Frivik Sleep only reads from Apple Health; everything stays on the iPhone. See the [privacy policy](https://frivik.github.io/sleep/privacy.html).
 
 ## Building
 
 Requirements: Xcode 26 or later, iOS 17+.
 
-1. Open `Blundvik.xcodeproj`.
-2. Set your own team under **Signing & Capabilities** (HealthKit needs a paid developer account on a real device). Change the bundle ID `app.blundvik.Blundvik` if needed.
-3. Run the `Blundvik` scheme. Launch with `-demoData` to start with demo data.
+1. Open `FrivikSleep.xcodeproj`.
+2. Set your own team under **Signing & Capabilities** (HealthKit needs a paid developer account on a real device). Change the bundle ID `app.frivik.sleep` if needed.
+3. Run the `FrivikSleep` scheme. Launch with `-demoData` to start with demo data.
 
 ```bash
-xcodebuild test -project Blundvik.xcodeproj -scheme Blundvik -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+xcodebuild test -project FrivikSleep.xcodeproj -scheme Frivik Sleep -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
 | Folder | Contents |
 |---|---|
-| `Blundvik/Logic` | HealthKit reading, night building, scores, illness detection, sauna/cold analytics |
-| `Blundvik/Models` | Health data types and SwiftData models (sessions, night tags) |
-| `Blundvik/Data` | Study catalog and demo data |
-| `Blundvik/Views` | SwiftUI screens |
-| `BlundvikTests` | Unit tests |
+| `FrivikSleep/Logic` | HealthKit reading, night building, scores, illness detection, sauna/cold analytics |
+| `FrivikSleep/Models` | Health data types and SwiftData models (sessions, night tags) |
+| `FrivikSleep/Data` | Study catalog and demo data |
+| `FrivikSleep/Views` | SwiftUI screens |
+| `FrivikSleepTests` | Unit tests |
 
-The icon (Blovik's one-eyed blob, asleep under a crescent moon) is drawn by `swift AppStore/Logo/make_icon.swift <output.png>`.
+The icon (Frivik Lift's one-eyed blob, asleep under a crescent moon) is drawn by `swift AppStore/Logo/make_icon.swift <output.png>`.
 
 The research behind the app is in `RESEARCH.md`, `APPLE_WATCH.md`, `ILLNESS.md` and `HEAT_COLD.md`.
 

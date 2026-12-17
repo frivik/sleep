@@ -2,17 +2,17 @@ import SwiftUI
 import SwiftData
 
 @main
-struct BlundvikApp: App {
+struct FrivikSleepApp: App {
     private let container: ModelContainer
     @State private var model = AppModel()
 
     init() {
-        let schema = Schema(BlundvikSchema.models)
+        let schema = Schema(FrivikSleepSchema.models)
         let inMemory = ProcessInfo.processInfo.arguments.contains("-inMemory")
         do {
             container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)])
         } catch {
-            fatalError("Failed to open the Blundvik database: \(error)")
+            fatalError("Failed to open the Frivik Sleep database: \(error)")
         }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoData") {

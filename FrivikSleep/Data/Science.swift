@@ -66,7 +66,7 @@ enum Study: String, CaseIterable, Identifiable {
         case .pinero2024: "Cold immersion right after strength training reduces muscle growth. Plunge on rest days or hours after lifting."
         case .kirby2021: "Most heat adaptation happens in the first 3 weeks (9–12 sessions); 7 weeks added little."
         case .sauna2022: "Sauna after exercise improved fitness, systolic blood pressure and cholesterol more than exercise alone over 8 weeks."
-        case .munoz2015: "RMSSD from readings as short as 10–60 seconds closely matched the standard 5-minute recording. Blundvik computes RMSSD from the Watch's 1-minute beat-to-beat readings."
+        case .munoz2015: "RMSSD from readings as short as 10–60 seconds closely matched the standard 5-minute recording. Frivik Sleep computes RMSSD from the Watch's 1-minute beat-to-beat readings."
         case .laukkanenDementia: "4–7 sessions a week linked to a 66 % lower dementia risk vs once a week. Observational, men only."
         }
     }

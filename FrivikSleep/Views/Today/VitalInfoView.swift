@@ -24,7 +24,7 @@ extension Vital {
         case .sleepingHeartRate, .lowestHeartRate:
             "The green light on the back of your Apple Watch measures your pulse every few minutes while you sleep."
         case .hrv:
-            "A few times a night your Watch records about a minute of beat-to-beat timing. Blundvik calculates RMSSD from it, the measure sleep research uses. If those readings are missing, it uses Apple's SDNN value instead and says so."
+            "A few times a night your Watch records about a minute of beat-to-beat timing. Frivik Sleep calculates RMSSD from it, the measure sleep research uses. If those readings are missing, it uses Apple's SDNN value instead and says so."
         case .respiratoryRate:
             "Your Watch counts breaths from the tiny movements of your wrist while you lie still asleep."
         case .wristTemperature:
@@ -132,7 +132,7 @@ struct VitalInfoView: View {
 
     private var comparison: String {
         guard let b = reading.baseline, let dev = reading.deviation else {
-            return "Blundvik is still learning your normal; it needs \(Analyzer.minimumBaselineNights) nights with this reading."
+            return "Frivik Sleep is still learning your normal; it needs \(Analyzer.minimumBaselineNights) nights with this reading."
         }
         let range = vital == .wristTemperature
             ? "\(Format.signed(-b.spread, digits: 2)) to \(Format.signed(b.spread, digits: 2)) °C"

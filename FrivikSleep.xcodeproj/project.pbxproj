@@ -12,25 +12,25 @@
 			containerPortal = 8B2000000000000000000009 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 8B2000000000000000000006;
-			remoteInfo = Blundvik;
+			remoteInfo = FrivikSleep;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		8B2000000000000000000001 /* Blundvik.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Blundvik.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		8B2000000000000000000014 /* BlundvikTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BlundvikTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		8B2000000000000000000038 /* Blundvik.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Blundvik.entitlements; sourceTree = "<group>"; };
+		8B2000000000000000000001 /* FrivikSleep.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FrivikSleep.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8B2000000000000000000014 /* FrivikSleepTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FrivikSleepTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8B2000000000000000000038 /* FrivikSleep.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FrivikSleep.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		8B2000000000000000000002 /* Blundvik */ = {
+		8B2000000000000000000002 /* FrivikSleep */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Blundvik;
+			path = FrivikSleep;
 			sourceTree = "<group>";
 		};
-		8B2000000000000000000012 /* BlundvikTests */ = {
+		8B2000000000000000000012 /* FrivikSleepTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = BlundvikTests;
+			path = FrivikSleepTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -56,9 +56,9 @@
 		8B2000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
-				8B2000000000000000000002 /* Blundvik */,
-				8B2000000000000000000012 /* BlundvikTests */,
-				8B2000000000000000000038 /* Blundvik.entitlements */,
+				8B2000000000000000000002 /* FrivikSleep */,
+				8B2000000000000000000012 /* FrivikSleepTests */,
+				8B2000000000000000000038 /* FrivikSleep.entitlements */,
 				8B2000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -66,8 +66,8 @@
 		8B2000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				8B2000000000000000000001 /* Blundvik.app */,
-				8B2000000000000000000014 /* BlundvikTests.xctest */,
+				8B2000000000000000000001 /* FrivikSleep.app */,
+				8B2000000000000000000014 /* FrivikSleepTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -75,9 +75,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		8B2000000000000000000006 /* Blundvik */ = {
+		8B2000000000000000000006 /* FrivikSleep */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 8B200000000000000000000A /* Build configuration list for PBXNativeTarget "Blundvik" */;
+			buildConfigurationList = 8B200000000000000000000A /* Build configuration list for PBXNativeTarget "FrivikSleep" */;
 			buildPhases = (
 				8B2000000000000000000007 /* Sources */,
 				8B2000000000000000000003 /* Frameworks */,
@@ -88,18 +88,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				8B2000000000000000000002 /* Blundvik */,
+				8B2000000000000000000002 /* FrivikSleep */,
 			);
-			name = Blundvik;
+			name = FrivikSleep;
 			packageProductDependencies = (
 			);
-			productName = Blundvik;
-			productReference = 8B2000000000000000000001 /* Blundvik.app */;
+			productName = FrivikSleep;
+			productReference = 8B2000000000000000000001 /* FrivikSleep.app */;
 			productType = "com.apple.product-type.application";
 		};
-		8B200000000000000000001C /* BlundvikTests */ = {
+		8B200000000000000000001C /* FrivikSleepTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 8B2000000000000000000020 /* Build configuration list for PBXNativeTarget "BlundvikTests" */;
+			buildConfigurationList = 8B2000000000000000000020 /* Build configuration list for PBXNativeTarget "FrivikSleepTests" */;
 			buildPhases = (
 				8B200000000000000000001D /* Sources */,
 				8B200000000000000000001E /* Frameworks */,
@@ -111,13 +111,13 @@
 				8B2000000000000000000028 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				8B2000000000000000000012 /* BlundvikTests */,
+				8B2000000000000000000012 /* FrivikSleepTests */,
 			);
-			name = BlundvikTests;
+			name = FrivikSleepTests;
 			packageProductDependencies = (
 			);
-			productName = BlundvikTests;
-			productReference = 8B2000000000000000000014 /* BlundvikTests.xctest */;
+			productName = FrivikSleepTests;
+			productReference = 8B2000000000000000000014 /* FrivikSleepTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -139,7 +139,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 8B200000000000000000000B /* Build configuration list for PBXProject "Blundvik" */;
+			buildConfigurationList = 8B200000000000000000000B /* Build configuration list for PBXProject "FrivikSleep" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -153,8 +153,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				8B2000000000000000000006 /* Blundvik */,
-				8B200000000000000000001C /* BlundvikTests */,
+				8B2000000000000000000006 /* FrivikSleep */,
+				8B200000000000000000001C /* FrivikSleepTests */,
 			);
 		};
 /* End PBXProject section */
@@ -196,7 +196,7 @@
 /* Begin PBXTargetDependency section */
 		8B2000000000000000000028 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 8B2000000000000000000006 /* Blundvik */;
+			target = 8B2000000000000000000006 /* FrivikSleep */;
 			targetProxy = 8B2000000000000000000027 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -268,17 +268,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Blundvik.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FrivikSleep.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = V9U2T23G6B;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Blundvik;
+				INFOPLIST_KEY_CFBundleDisplayName = "Frivik Sleep";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Blundvik reads the sleep, heart rate, HRV, breathing, temperature and blood oxygen data your Apple Watch records, to score your sleep and spot early signs of illness. Nothing leaves your iPhone.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Blundvik doesn't write to Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Frivik Sleep reads the sleep, heart rate, HRV, breathing, temperature and blood oxygen data your Apple Watch records, to score your sleep and spot early signs of illness. Nothing leaves your iPhone.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Frivik Sleep doesn't write to Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -289,7 +289,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.blundvik.Blundvik;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frivik.sleep;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = minimal;
@@ -303,17 +303,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Blundvik.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FrivikSleep.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = V9U2T23G6B;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Blundvik;
+				INFOPLIST_KEY_CFBundleDisplayName = "Frivik Sleep";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Blundvik reads the sleep, heart rate, HRV, breathing, temperature and blood oxygen data your Apple Watch records, to score your sleep and spot early signs of illness. Nothing leaves your iPhone.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Blundvik doesn't write to Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Frivik Sleep reads the sleep, heart rate, HRV, breathing, temperature and blood oxygen data your Apple Watch records, to score your sleep and spot early signs of illness. Nothing leaves your iPhone.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Frivik Sleep doesn't write to Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -324,7 +324,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.blundvik.Blundvik;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frivik.sleep;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = minimal;
@@ -342,13 +342,13 @@
 				DEVELOPMENT_TEAM = V9U2T23G6B;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.blundvik.BlundvikTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frivik.sleep.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Blundvik.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Blundvik";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FrivikSleep.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FrivikSleep";
 			};
 			name = Debug;
 		};
@@ -361,20 +361,20 @@
 				DEVELOPMENT_TEAM = V9U2T23G6B;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.blundvik.BlundvikTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.frivik.sleep.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Blundvik.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Blundvik";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FrivikSleep.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FrivikSleep";
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		8B200000000000000000000A /* Build configuration list for PBXNativeTarget "Blundvik" */ = {
+		8B200000000000000000000A /* Build configuration list for PBXNativeTarget "FrivikSleep" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				8B200000000000000000000E /* Debug */,
@@ -383,7 +383,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		8B200000000000000000000B /* Build configuration list for PBXProject "Blundvik" */ = {
+		8B200000000000000000000B /* Build configuration list for PBXProject "FrivikSleep" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				8B200000000000000000000C /* Debug */,
@@ -392,7 +392,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		8B2000000000000000000020 /* Build configuration list for PBXNativeTarget "BlundvikTests" */ = {
+		8B2000000000000000000020 /* Build configuration list for PBXNativeTarget "FrivikSleepTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				8B2000000000000000000021 /* Debug */,
